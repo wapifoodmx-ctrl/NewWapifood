@@ -46,6 +46,8 @@ Nunca pases a `migrations/`:
 
 Production ya tiene las variables de Supabase y Mercado Pago. No hace falta `NEXT_PUBLIC_SITE_URL`: el retorno de Mercado Pago sale del origen de la petición.
 
+El workflow fija el CLI en `3.4.0`. `version: latest` pregunta a GitHub cuál es el release y, si esa consulta llega al rate limit, el job muere antes de `supabase link`. El 30 de noviembre de 2026 pasó eso. La base no se tocó. El push verde del 28 de noviembre, en `3fdf3a6`, dijo `Remote database is up to date`. Ese commit ya tenía `20261124190000_mesa_qr_cerrado.sql` y después no entró ninguna migración nueva.
+
 Preview no tiene env. El build debe pasar igual; el preview no opera contra la base.
 
 ## 5. Orden seguro
