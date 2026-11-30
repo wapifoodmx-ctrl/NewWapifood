@@ -350,7 +350,7 @@ export function InsumosManager({
                               </p>
                             ) : null}
                           </div>
-                          <p className={`text-2xl font-semibold ${low ? "text-[var(--color-wine)]" : ""}`}>
+                          <p className={`text-2xl font-semibold tabular-nums ${low ? "text-[var(--color-wine)]" : ""}`}>
                             {fromBase(ing.stock, ing.unit).qty}
                             <span className="ml-1 text-sm font-normal">{unitLabel(fromBase(ing.stock, ing.unit).unit)}</span>
                             {fromBase(ing.stock, ing.unit).unit !== baseUnit(ing.unit) ? (

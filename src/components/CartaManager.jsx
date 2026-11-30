@@ -606,7 +606,7 @@ export function CartaManager({ restaurantId, initialProducts, initialCategories,
                         {catName(p.category_id)}
                       </p>
                       <h3 className="truncate text-lg font-extrabold">{p.name}</h3>
-                      <p className="text-sm text-[var(--color-espresso)]">
+                      <p className="text-sm tabular-nums text-[var(--color-espresso)]">
                         {money(p.price)}
                         {(() => {
                           const rc = dishCost(p.id, initialRecipes, initialIngredients);
@@ -646,7 +646,9 @@ export function CartaManager({ restaurantId, initialProducts, initialCategories,
               ))}
               {!list.length ? (
                 <p className="col-span-full border border-[var(--color-warm-stone)] bg-[var(--color-paper)] p-5 text-[var(--color-espresso)]">
-                  No hay productos con este filtro. Crea categorías y luego productos.
+                  {products.length === 0
+                    ? "Escribe el nombre y el precio y toca Crear."
+                    : "Ningún producto coincide con este filtro."}
                 </p>
               ) : null}
             </div>

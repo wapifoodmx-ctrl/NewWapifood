@@ -113,7 +113,7 @@ export function WaitersPanel({ restaurantId, initialWaiters, tables, initialAssi
               </div>
             </div>
           ))}
-          {waiters.length === 0 ? <p className="text-[var(--color-muted)]">Aún no hay meseros.</p> : null}
+          {waiters.length === 0 ? <p className="text-[var(--color-muted)]">Da de alta al primer mesero.</p> : null}
         </div>
       </div>
 

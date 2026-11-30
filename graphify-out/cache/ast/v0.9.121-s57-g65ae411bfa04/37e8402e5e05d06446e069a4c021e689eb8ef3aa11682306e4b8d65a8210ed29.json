@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_20261103235500_rls_beeper_suscripciones_sql", "label": "20261103235500_rls_beeper_suscripciones.sql", "file_type": "code", "source_file": "supabase/migrations/20261103235500_rls_beeper_suscripciones.sql", "source_location": null}], "edges": []}

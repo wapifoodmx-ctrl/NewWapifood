@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { NAV_GROUPS, homePath, modulesInGroup, roleLabel, sectionForPath } from "@/lib/modules";
+import { NAV_GROUPS, homePath, modulesInGroup, navModel, roleLabel, sectionForPath } from "@/lib/modules";
 import { createClient } from "@/lib/supabase/client";
 import ThemeToggle from "@/components/ThemeToggle";
 import { RestaurantSwitcher } from "@/components/RestaurantSwitcher";
@@ -29,6 +29,7 @@ export function AppShell({
   const [palette, setPalette] = useState(false);
   const { rail, open, toggleRail, toggleSection, ensureSection } = useNavPrefs();
   const home = homePath(role);
+  const overflow = navModel(role).more.length > 0;
   const sheetItems = sheetGroup ? modulesInGroup(role, sheetGroup) : [];
   const sheetTitle = NAV_GROUPS.find((group) => group.id === sheetGroup)?.label || "Todas las secciones";
 
@@ -177,19 +178,21 @@ export function AppShell({
                 <span>{group.label}</span>
               </button>
             ))}
-            <button
-              type="button"
-              className="tab-link"
-              onClick={() => {
-                setSheetGroup(null);
-                setMore(true);
-              }}
-              aria-expanded={more && !sheetGroup}
-              aria-haspopup="dialog"
-            >
-              <Icon name="list" size={24} />
-              <span>Más</span>
-            </button>
+            {overflow ? (
+              <button
+                type="button"
+                className="tab-link"
+                onClick={() => {
+                  setSheetGroup(null);
+                  setMore(true);
+                }}
+                aria-expanded={more && !sheetGroup}
+                aria-haspopup="dialog"
+              >
+                <Icon name="list" size={24} />
+                <span>Más</span>
+              </button>
+            ) : null}
           </div>
         </nav>
       )}
@@ -222,7 +225,7 @@ export function AppShell({
                   </Link>
                 ))}
                 {sheetItems.length ? null : (
-                  <p className="text-lg text-[var(--ink-soft)]">En este acceso no hay pantallas para tu puesto. Ábrelas en Más.</p>
+                  <p className="text-lg text-[var(--ink-soft)]">En este acceso no hay pantallas para tu puesto.</p>
                 )}
               </div>
             ) : (

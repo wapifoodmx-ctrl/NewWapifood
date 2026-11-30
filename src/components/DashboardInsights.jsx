@@ -86,7 +86,7 @@ export function DashboardInsights({ orders, productNames }) {
   );
 
   return (
-    <div className="mt-6 space-y-4">
+    <div className="mt-6 space-y-4 tabular-nums">
       <div className="flex flex-wrap gap-1">
         {[
           { id: "dia", label: "Día" },

@@ -45,7 +45,7 @@ Botón, tarjeta, campo, hoja inferior (en teléfono) o diálogo (en pantalla gra
 - Cocina: cae en el pase.
 - El mesero no usa esa cuenta: entra con su código en `/mesero`.
 
-El menú lateral (y «Más» en el teléfono) sigue teniendo todas las rutas. No se ocultó ninguna.
+El menú lateral tiene cuatro grupos y cada pantalla está en uno solo: Vender, Cocina y piso, Carta e inventario, Tu negocio. En el teléfono del dueño son esas cuatro pestañas, sin un «Más» repetido. Un puesto con pantallas fuera de su grupo sí ve «Más». No se ocultó ninguna ruta del dueño.
 
 ## Caja
 

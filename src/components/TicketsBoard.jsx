@@ -43,7 +43,7 @@ export function TicketsBoard({ orders, productNames, ivaEnabled = false }) {
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
-            className={`h-10 rounded-[3px] px-4 text-xs font-semibold uppercase tracking-wide ${
+            className={`min-h-11 rounded-[3px] px-4 text-xs font-semibold uppercase tracking-wide ${
               filter === f.id
                 ? "bg-[var(--color-onyx-warm)] text-[var(--color-parchment)]"
                 : "bg-[var(--color-paper)] text-[var(--color-onyx-warm)]"
@@ -56,11 +56,15 @@ export function TicketsBoard({ orders, productNames, ivaEnabled = false }) {
       <div className="space-y-3">
         {list.length === 0 ? (
           <p className="border border-[var(--color-warm-stone)] bg-[var(--color-paper)] p-5 text-[var(--color-espresso)]">
-            {filter === "pagada"
-              ? "No hay cuentas cobradas. Se cierran en Punto de venta, con Cobrar."
-              : filter === "activas"
-                ? "No hay cuentas abiertas. Una orden sigue aquí hasta que se cobra o se cancela."
-                : "No hay tickets en este filtro."}
+            {query.trim()
+              ? "Ninguna cuenta coincide con la búsqueda."
+              : filter === "pagada"
+                ? "Las cuentas aparecen aquí después de cobrar."
+                : filter === "cancelada"
+                  ? "Aquí ves las cuentas que se cancelaron."
+                  : filter === "activas"
+                    ? "No hay cuentas abiertas."
+                    : "Todavía no hay cuentas."}
           </p>
         ) : (
           list.map((o) => (
