@@ -690,25 +690,111 @@ input[type="radio"] {
   color: var(--ink-soft);
 }
 
-.app-side {
-  width: 248px;
-  flex: none;
-  align-self: flex-start;
+.app-side-slot {
+  --side-wide: 248px;
+  --side-rail: 128px; /* avatar, theme control, and the seam grip */
+  --side-ease: cubic-bezier(0.23, 1, 0.32, 1);
   position: sticky;
   top: 0;
+  z-index: 25;
+  width: var(--side-wide);
+  min-width: 0;
   height: 100vh;
   height: 100dvh;
-  border-right: 1px solid transparent;
+  flex: none;
+  align-self: flex-start;
+}
+
+.app-side-slot.is-rail {
+  width: var(--side-rail);
+}
+
+.app-side-slot.is-live {
+  transition: width 0.4s var(--side-ease);
+}
+
+.app-side-slot.is-live.is-rail {
+  transition-duration: 0.28s;
+}
+
+.app-side-slot.is-live:not(.is-settled) {
+  will-change: width;
+}
+
+.app-side {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
   background: var(--rail);
-  z-index: 25;
 }
 
-.app-side.is-rail {
-  width: 76px;
+.app-side-slot.is-rail.is-settled .app-side {
+  overflow: visible;
 }
 
-.app-side.is-rail .side-frame {
-  padding-inline: 0;
+/* Clip copy on the slot edge, short of the seam grip. Not on the foot:
+   the theme control sits on that right edge and has to stay whole. */
+.app-side-slot.is-rail .side-head,
+.app-side-slot.is-rail .side-search,
+.app-side-slot.is-rail .side-pins,
+.app-side-slot.is-rail .side-scroll {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 64px), transparent calc(100% - 36px));
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 64px), transparent calc(100% - 36px));
+}
+
+.app-side-slot.is-rail .side-label,
+.app-side-slot.is-rail .side-account-text,
+.app-side-slot.is-rail .side-account-text strong,
+.app-side-slot.is-rail .side-account-text small {
+  text-overflow: clip;
+}
+
+/* The frame tracks the slot both ways. A fixed 248px frame snaps open
+   while the slot is still the rail width and clips the footer under the seam. */
+.app-side > .side-frame:not(.is-sheet) {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Grip stays on the seam: 14px over the page, inside the header's 16px padding. */
+.side-rail-hold {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 0;
+  width: 48px;
+  height: 48px;
+  transform: translateX(14px);
+}
+
+.side-rail-toggle {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+.side-rail-toggle:hover {
+  background: var(--surface-2);
+}
+
+.side-rail-toggle svg {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.32s var(--side-ease);
+}
+
+.app-side-slot.is-rail .side-rail-toggle svg {
+  transform: rotate(180deg);
 }
 
 .side-frame {
@@ -738,6 +824,7 @@ input[type="radio"] {
   justify-content: space-between;
   gap: 6px;
   min-height: 40px;
+  margin-bottom: 8px;
 }
 
 .side-brand {
@@ -752,14 +839,29 @@ input[type="radio"] {
 
 .side-mark {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 34px;
   flex: none;
   place-items: center;
-  border-radius: 12px;
+  overflow: hidden;
+  border-radius: 10px;
   background: var(--primary-solid);
   color: var(--on-solid);
-  font-weight: 800;
+}
+
+/* logo2.png is white on a transparent field. A light scale trims the
+   empty margin without clipping the receipt. brightness(0) paints it
+   white on the terracotta tile, near-black on the light tile in dark mode. */
+.side-mark img {
+  width: 34px;
+  height: 28px;
+  object-fit: contain;
+  transform: scale(1.12);
+  filter: brightness(0) invert(1);
+}
+
+.dark .side-mark img {
+  filter: brightness(0);
 }
 
 .side-pins {
@@ -813,7 +915,6 @@ input[type="radio"] {
 
 button.side-link,
 a.side-link,
-button.side-icon-btn,
 button.side-account {
   min-height: 48px;
   min-width: 0;
@@ -830,19 +931,33 @@ button.side-account {
   text-align: left;
 }
 
-button.side-icon-btn {
-  width: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0;
-  justify-content: center;
-}
-
 a.side-link,
 button.side-link {
   position: relative;
   display: flex;
   align-items: center;
+}
+
+.suggest-text {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.suggest-caret {
+  width: 1px;
+  height: 1.05em;
+  margin-left: 1px;
+  background: currentColor;
+  animation: suggest-blink 1s steps(1) infinite;
+}
+
+@keyframes suggest-blink {
+  50% { opacity: 0; }
 }
 
 .side-link[aria-current="page"] {
@@ -854,8 +969,80 @@ button.side-link {
   box-shadow: inset 3px 0 0 var(--primary-solid);
 }
 
+.side-section svg:last-of-type {
+  transition: transform 0.2s var(--side-ease), opacity 0.4s var(--side-ease);
+}
+
 .side-section[aria-expanded="true"] svg:last-of-type {
   transform: rotate(90deg);
+}
+
+.side-brand .brand,
+.side-search kbd,
+.side-account-text {
+  display: inline-block;
+  max-width: 14rem;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.side-label,
+.side-brand .brand,
+.side-search kbd,
+.side-account-text,
+.side-switcher,
+.side-sub {
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity 0.4s var(--side-ease),
+    max-height 0.4s var(--side-ease),
+    clip-path 0.01s linear 0.2s;
+}
+
+.side-switcher {
+  max-height: 5.5rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.side-sub {
+  max-height: 40rem;
+  overflow: hidden;
+}
+
+.app-side-slot.is-rail .side-label,
+.app-side-slot.is-rail .side-brand .brand,
+.app-side-slot.is-rail .side-search kbd,
+.app-side-slot.is-rail .side-account-text,
+.app-side-slot.is-rail .side-switcher,
+.app-side-slot.is-rail .side-sub {
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition:
+    opacity 0.28s var(--side-ease),
+    max-height 0.28s var(--side-ease),
+    clip-path 0.04s var(--side-ease);
+}
+
+.app-side-slot.is-rail .side-section svg:last-of-type {
+  opacity: 0;
+  transition: transform 0.2s var(--side-ease), opacity 0.28s var(--side-ease);
+}
+
+.app-side-slot.is-rail .side-switcher,
+.app-side-slot.is-rail .side-sub {
+  max-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.app-side-slot.is-rail .side-pop .side-label {
+  opacity: 1;
+  max-width: none;
+  clip-path: none;
 }
 
 .side-label {
@@ -896,48 +1083,21 @@ button.side-link {
   pointer-events: none;
 }
 
-.is-rail .side-tip {
+.app-side-slot.is-rail .side-link:hover .side-tip,
+.app-side-slot.is-rail .side-link:focus-visible .side-tip,
+.app-side-slot.is-rail .side-search:hover .side-tip,
+.app-side-slot.is-rail .side-search:focus-visible .side-tip {
   display: block;
-  opacity: 0;
-}
-
-.is-rail .side-link:hover .side-tip,
-.is-rail .side-link:focus-visible .side-tip,
-.is-rail .side-search:hover .side-tip,
-.is-rail .side-search:focus-visible .side-tip {
-  opacity: 1;
-}
-
-.is-rail .side-head,
-.is-rail .side-foot,
-.is-rail .side-pins,
-.is-rail .side-scroll {
-  align-items: center;
-}
-
-.is-rail button.side-link,
-.is-rail a.side-link,
-.is-rail button.side-account,
-.is-rail button.side-search {
-  width: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  justify-content: center;
-  padding: 0;
 }
 
 .side-link > svg:first-of-type,
-.side-search > svg:first-of-type,
-.side-icon-btn > svg {
+.side-search > svg:first-of-type {
   width: 22px;
   height: 22px;
   flex: none;
 }
 
-.is-rail .side-foot,
-.is-rail .side-foot-row {
-  flex-direction: column;
-}
+
 
 .side-account {
   display: flex;
@@ -1019,7 +1179,7 @@ button.side-link {
   right: 0;
 }
 
-.is-rail .side-account-pop {
+.side-frame.is-rail .side-account-pop {
   left: calc(100% + 8px);
   right: auto;
   bottom: 0;
@@ -1056,14 +1216,38 @@ button.side-link {
   gap: 8px;
   border-bottom: 1px solid var(--border);
   padding: 0 12px;
+  color: var(--ink-soft);
 }
 
-.cmdk-field input {
+.cmdk-input {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.cmdk-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]) {
+  position: relative;
+  z-index: 1;
   min-height: 56px;
   width: 100%;
   border: 0;
+  border-radius: 0;
   background: transparent;
   padding: 0;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.cmdk-suggest {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-weight: 500;
+  pointer-events: none;
 }
 
 .cmdk-list {
@@ -1709,6 +1893,11 @@ button.cmdk-item[aria-selected="true"] {
     scroll-behavior: auto !important;
   }
   .tap-flash { outline: 3px solid var(--primary-solid); }
+  .app-side-slot,
+  .app-side-slot * {
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
+  }
 }
 
 .wf-tour.driver-popover {
@@ -1805,6 +1994,7 @@ button.cmdk-item[aria-selected="true"] {
 }
 
 @media print {
+  .app-side-slot,
   .app-side,
   .app-tabbar,
   .help-dock,

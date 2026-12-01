@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MODULES } from "@/lib/modules";
 import { Icon } from "@/components/ui/Icon";
+import { SEARCH_HINTS, SuggestiveText } from "@/components/SuggestiveSearch";
 
 const HELP = {
   id: "ayuda",
@@ -92,19 +93,27 @@ export function CommandPalette({ open, onClose }) {
         </h2>
         <label className="cmdk-field">
           <Icon name="search" size={22} />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setIndex(0);
-            }}
-            onKeyDown={onInputKey}
-            placeholder="Ir a punto de venta, productos, cocina…"
-            aria-controls="cmdk-list"
-            aria-activedescendant={items[active] ? `cmdk-${items[active].id}` : undefined}
-            aria-autocomplete="list"
-          />
+          <span className="cmdk-input">
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setIndex(0);
+              }}
+              onKeyDown={onInputKey}
+              placeholder=""
+              aria-label="Buscar una pantalla"
+              aria-controls="cmdk-list"
+              aria-activedescendant={items[active] ? `cmdk-${items[active].id}` : undefined}
+              aria-autocomplete="list"
+            />
+            {query ? null : (
+              <span className="cmdk-suggest" aria-hidden="true">
+                <SuggestiveText suggestions={SEARCH_HINTS} cursor={false} />
+              </span>
+            )}
+          </span>
         </label>
         <ul id="cmdk-list" role="listbox" aria-label="Pantallas" className="cmdk-list">
           {items.map((item, itemIndex) => (

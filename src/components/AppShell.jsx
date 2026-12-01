@@ -10,7 +10,7 @@ import { RestaurantSwitcher } from "@/components/RestaurantSwitcher";
 import { HelpChat } from "@/components/HelpChat";
 import { Icon } from "@/components/ui/Icon";
 import { CommandPalette } from "@/components/CommandPalette";
-import { SideNav, useNavPrefs } from "@/components/SideNav";
+import { SideNav, useNavPrefs, useRailMotion } from "@/components/SideNav";
 import { TourGuide, startTour } from "@/components/tours/TourGuide";
 
 export function AppShell({
@@ -28,6 +28,7 @@ export function AppShell({
   const [sheetGroup, setSheetGroup] = useState(null);
   const [palette, setPalette] = useState(false);
   const { rail, open, toggleRail, toggleSection, ensureSection } = useNavPrefs();
+  const { slotRef, live, settled, compact, toggle } = useRailMotion(rail, toggleRail);
   const home = homePath(role);
   const overflow = navModel(role).more.length > 0;
   const sheetItems = sheetGroup ? modulesInGroup(role, sheetGroup) : [];
@@ -74,19 +75,37 @@ export function AppShell({
   return (
     <div className={`app-frame min-h-screen bg-[var(--bg)] text-[var(--ink)] ${focus ? "focus" : "lg:flex"}`}>
       {focus ? null : (
-        <aside data-tour="menu" className={`app-side hidden lg:flex lg:flex-col ${rail ? "is-rail" : ""}`} aria-label="Navegación">
-          <SideNav
-            role={role}
-            restaurantName={restaurantName}
-            pathname={pathname}
-            rail={rail}
-            openSections={open}
-            onToggleRail={toggleRail}
-            onToggleSection={toggleSection}
-            onSearch={openSearch}
-            onSignOut={signOut}
-            homeHref={home}
-          />
+        <aside
+          ref={slotRef}
+          data-tour="menu"
+          className={`app-side-slot hidden lg:block ${rail ? "is-rail" : ""} ${live ? "is-live" : ""} ${settled ? "is-settled" : ""}`}
+          aria-label="Navegación"
+        >
+          <div className="side-rail-hold">
+            <button
+              type="button"
+              className="side-rail-toggle"
+              aria-pressed={rail}
+              aria-controls="app-side-nav"
+              aria-label={rail ? "Mostrar el menú con texto" : "Compactar el menú a iconos"}
+              onClick={toggle}
+            >
+              <Icon name="rail" size={22} />
+            </button>
+          </div>
+          <div className="app-side" id="app-side-nav">
+            <SideNav
+              role={role}
+              restaurantName={restaurantName}
+              pathname={pathname}
+              rail={compact}
+              openSections={open}
+              onToggleSection={toggleSection}
+              onSearch={openSearch}
+              onSignOut={signOut}
+              homeHref={home}
+            />
+          </div>
         </aside>
       )}
 

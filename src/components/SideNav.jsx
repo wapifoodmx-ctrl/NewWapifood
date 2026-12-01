@@ -87,13 +87,84 @@ export function useNavPrefs() {
   return { rail, open, toggleRail, toggleSection, ensureSection };
 }
 
+// Width animates only after the saved rail state has painted, so a reload
+// does not play the drawer. `compact` waits until the panel reaches its
+// target width so flyouts are not clipped mid-flight. The labeled markup
+// stays mounted either way; the drawer itself is a CSS width and opacity.
+export function useRailMotion(rail, toggleRail) {
+  const slotRef = useRef(null);
+  const [live, setLive] = useState(false);
+  const [hold, setHold] = useState(false);
+  const holdRef = useRef(false);
+  const stopRef = useRef(() => {});
+  const [, bump] = useState(0);
+
+  useEffect(() => {
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setLive(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, []);
+
+  const release = useCallback(() => {
+    holdRef.current = false;
+    setHold(false);
+    bump((value) => value + 1);
+  }, []);
+
+  const toggle = useCallback((event) => {
+    stopRef.current();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const slot = event.currentTarget?.closest(".app-side-slot") || slotRef.current;
+    if (reduce || !slot) {
+      holdRef.current = false;
+      setHold(false);
+      toggleRail();
+      return;
+    }
+    holdRef.current = true;
+    setHold(true);
+    const target = readRail() ? 248 : 128;
+    const started = performance.now();
+    let frame = 0;
+    const step = () => {
+      const width = slot.getBoundingClientRect().width;
+      const elapsed = performance.now() - started;
+      const arrived = Math.abs(width - target) <= 1.5;
+      if ((arrived && elapsed >= 240) || elapsed >= 700) {
+        stopRef.current = () => {};
+        release();
+        return;
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    stopRef.current = () => cancelAnimationFrame(frame);
+    toggleRail();
+  }, [release, toggleRail]);
+
+  useEffect(() => () => stopRef.current(), []);
+
+  const moving = holdRef.current || hold;
+  return {
+    slotRef,
+    live,
+    settled: !moving,
+    compact: moving ? false : rail,
+    toggle,
+  };
+}
+
 export function SideNav({
   role,
   restaurantName,
   pathname,
   rail = false,
   openSections,
-  onToggleRail,
   onToggleSection,
   onSearch,
   onSignOut,
@@ -113,6 +184,11 @@ export function SideNav({
   );
   const compact = variant === "dock" && rail;
   const initial = (restaurantName || "W").trim().slice(0, 1).toUpperCase();
+
+  useEffect(() => {
+    setAccount(false);
+    setFly(null);
+  }, [rail]);
 
   useEffect(() => {
     const node = scrollRef.current;
@@ -175,24 +251,23 @@ export function SideNav({
     closeTimer.current = setTimeout(() => setFly(null), 180);
   }
 
-  function link(item, labeled = !compact) {
+  function link(item) {
     const on = current(item.href);
     return (
       <Link
         key={`${item.id}-${item.title}`}
         href={item.href}
         aria-current={on ? "page" : undefined}
-        aria-label={compact ? item.title : undefined}
-        title={compact ? item.title : undefined}
-                data-tour={`nav-${item.id}`}
-                className="side-link"
+        data-tour={`nav-${item.id}`}
+        className="side-link"
         onClick={() => {
           setFly(null);
           onNavigate?.();
         }}
       >
         <Icon name={item.icon} size={22} />
-        {labeled ? <span className="side-label">{item.title}</span> : <span className="side-tip">{item.title}</span>}
+        <span className="side-label">{item.title}</span>
+        <span className="side-tip">{item.title}</span>
       </Link>
     );
   }
@@ -206,26 +281,18 @@ export function SideNav({
     <div className={`side-frame ${compact ? "is-rail" : ""} ${variant === "sheet" ? "is-sheet" : ""}`}>
       <div className="side-head">
         <Link href={homeHref} className="side-brand" aria-label="Inicio" onClick={onNavigate}>
-          <span className="side-mark">W</span>
-          {compact ? null : <span className="brand">Wapifood</span>}
+          <span className="side-mark">
+            <img src="/logo2.png" alt="" />
+          </span>
+          <span className="brand">Wapifood</span>
         </Link>
-        {variant === "dock" ? (
-          <button
-            type="button"
-            className="side-icon-btn"
-            aria-pressed={rail}
-            aria-label={rail ? "Mostrar el menú con texto" : "Compactar el menú a iconos"}
-            onClick={onToggleRail}
-          >
-            <Icon name="rail" size={22} />
-          </button>
-        ) : null}
       </div>
 
       <button type="button" className="side-link side-search" onClick={onSearch} aria-keyshortcuts="Control+K">
         <Icon name="search" size={22} />
-        {compact ? <span className="side-tip">Buscar</span> : <span className="side-label">Buscar</span>}
-        {compact ? null : <kbd>{shortcut}</kbd>}
+        <span className="side-label">Buscar</span>
+        <kbd>{shortcut}</kbd>
+        <span className="side-tip">Buscar</span>
       </button>
 
         {model.pins.length ? (
@@ -238,38 +305,26 @@ export function SideNav({
         {groups.map((section) => {
           const expanded = openSections.includes(section.id);
           const childOn = section.items.some((item) => current(item.href));
-          if (compact) {
-            return (
-              <button
-                key={section.id}
-                type="button"
-                className={`side-link side-fly-btn ${childOn ? "has-child" : ""}`}
-                aria-expanded={fly?.id === section.id}
-                aria-haspopup="true"
-                aria-label={section.label}
-                onMouseEnter={(event) => openFly(section.id, event.currentTarget)}
-                onMouseLeave={scheduleFlyClose}
-                onFocus={(event) => openFly(section.id, event.currentTarget)}
-                onClick={(event) => openFly(section.id, event.currentTarget)}
-              >
-                <Icon name={section.icon} size={22} />
-                <span className="side-tip">{section.label}</span>
-              </button>
-            );
-          }
           return (
             <div key={section.id} className="side-group">
               <button
                 type="button"
                 className={`side-link side-section ${childOn ? "has-child" : ""}`}
-                aria-expanded={expanded}
-                onClick={() => onToggleSection(section.id)}
+                aria-expanded={rail ? fly?.id === section.id : expanded}
+                aria-haspopup={rail ? "true" : undefined}
+                onMouseEnter={rail ? (event) => openFly(section.id, event.currentTarget) : undefined}
+                onMouseLeave={rail ? scheduleFlyClose : undefined}
+                onFocus={rail ? (event) => openFly(section.id, event.currentTarget) : undefined}
+                onClick={rail
+                  ? (event) => openFly(section.id, event.currentTarget)
+                  : () => onToggleSection(section.id)}
               >
                 <Icon name={section.icon} size={22} />
                 <span className="side-label">{section.label}</span>
                 <Icon name="chevron" size={16} />
+                <span className="side-tip">{section.label}</span>
               </button>
-              {expanded ? <div className="side-sub">{section.items.map((item) => link(item, true))}</div> : null}
+              {expanded ? <div className="side-sub">{section.items.map((item) => link(item))}</div> : null}
             </div>
           );
         })}
@@ -287,12 +342,12 @@ export function SideNav({
           <p className="side-pop-title">{groups.find((section) => section.id === fly.id)?.label}</p>
           {groups
             .find((section) => section.id === fly.id)
-            ?.items.map((item) => link(item, true))}
+            ?.items.map((item) => link(item))}
         </div>
       ) : null}
 
       <div className="side-foot">
-        {compact ? null : <RestaurantSwitcher className="side-switcher" />}
+        <RestaurantSwitcher className="side-switcher" />
         <div className="side-foot-row">
         <button
           type="button"
@@ -306,12 +361,10 @@ export function SideNav({
           <span className="side-avatar" aria-hidden="true">
             {initial}
           </span>
-          {compact ? null : (
-            <span className="side-account-text">
-              <strong>{restaurantName || "Tu restaurante"}</strong>
-              <small>{role ? roleLabel(role) : "Tu cuenta"}</small>
-            </span>
-          )}
+          <span className="side-account-text">
+            <strong>{restaurantName || "Tu restaurante"}</strong>
+            <small>{role ? roleLabel(role) : "Tu cuenta"}</small>
+          </span>
         </button>
         <ThemeToggle />
         </div>

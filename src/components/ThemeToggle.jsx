@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useSyncExternalStore } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 
 // Sol/luna con máscara: mismo dibujo que el variant "sun-moon" de SmoothUI,
 // sin motion/lucide (transiciones CSS en su lugar).
@@ -10,7 +10,11 @@ const ROTATION = { light: 0, dark: 60 };
 const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
 const RAY_INNER = 7.3;
 const RAY_OUTER = 10.3;
-const EASE = { transition: "all .35s cubic-bezier(.23,1,.32,1)" };
+const EASE = {
+  transitionProperty: "all",
+  transitionDuration: ".35s",
+  transitionTimingFunction: "cubic-bezier(.23,1,.32,1)",
+};
 
 // El tema lo fija el script de layout.js antes del primer pintado; aquí solo se lee.
 const getTheme = () => (document.documentElement.classList.contains("dark") ? "dark" : "light");
@@ -25,6 +29,13 @@ export default function ThemeToggle({ className = "" }) {
   const maskId = `theme-toggle-${useId().replace(/:/g, "")}`;
   const dark = theme === "dark";
   const mask = MASK[theme];
+  // The first paint matches the theme script. Transitions start only after that,
+  // so hydration does not replay the sun into a moon beside the sidebar.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+  }, []);
+  const ease = ready ? EASE : undefined;
 
   function toggle() {
     const next = dark ? "light" : "dark";
@@ -55,14 +66,14 @@ export default function ThemeToggle({ className = "" }) {
       >
         <mask id={maskId}>
           <rect width="24" height="24" fill="white" />
-          <circle cx={mask.cx} cy={mask.cy} r={mask.r} fill="black" style={EASE} />
+          <circle cx={mask.cx} cy={mask.cy} r={mask.r} fill="black" style={ease} />
         </mask>
 
-        <circle cx="12" cy="12" r={DISC[theme]} fill="currentColor" mask={`url(#${maskId})`} style={EASE} />
+        <circle cx="12" cy="12" r={DISC[theme]} fill="currentColor" mask={`url(#${maskId})`} style={ease} />
 
         <g
           style={{
-            ...EASE,
+            ...ease,
             transformBox: "view-box",
             transformOrigin: "12px 12px",
             transform: `rotate(${ROTATION[theme]}deg)`,
@@ -81,12 +92,12 @@ export default function ThemeToggle({ className = "" }) {
                 strokeWidth="1.7"
                 strokeLinecap="round"
                 style={{
-                  ...EASE,
+                  ...ease,
                   transformBox: "view-box",
                   transformOrigin: "12px 12px",
                   transform: dark ? "scale(.12)" : "scale(1)",
                   opacity: dark ? 0 : 1,
-                  transitionDelay: `${index * 0.025}s`,
+                  ...(ready ? { transitionDelay: `${index * 0.025}s` } : null),
                 }}
               />
             );
