@@ -2,9 +2,32 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import FoldText from "@/components/FoldText";
 import { PLANS, moneyMX } from "@/lib/plans";
 
-export function PricingSection({ onChoose, busy = false }) {
+function Fold({ text, splitBy = "word" }) {
+  return (
+    <FoldText
+      text={text}
+      foldStyle="paper"
+      splitBy={splitBy}
+      hinge="top"
+      trigger="scroll"
+      foldAngle={92}
+      duration={0.65}
+      stagger={splitBy === "char" ? 0.045 : 0.06}
+      staggerFrom="start"
+      ease="power3.out"
+      perspective={700}
+      creaseShading={0.55}
+      fontSize="inherit"
+      fontWeight="inherit"
+      style={splitBy === "word" ? { lineHeight: "inherit", letterSpacing: "inherit" } : undefined}
+    />
+  );
+}
+
+export function PricingSection({ onChoose, busy = false, fold = false }) {
   const [billing, setBilling] = useState("mensual");
   const [mode, setMode] = useState("single");
   const visiblePlans = PLANS.filter((p) => (mode === "multi") === !!p.multi);
@@ -12,9 +35,13 @@ export function PricingSection({ onChoose, busy = false }) {
   return (
     <section id="precios" className="border-t border-[var(--border)] bg-[var(--surface)] py-14">
       <div className="entry">
-        <h2 className="text-4xl">Elige el plan de tu restaurante</h2>
+        <h2 className="text-4xl">{fold ? <Fold text="Elige el plan de tu restaurante" splitBy="char" /> : "Elige el plan de tu restaurante"}</h2>
         <p className="mt-3 max-w-2xl text-lg text-[var(--ink-soft)]">
-          Sin sorpresas. El anual paga 10 meses. Si tienes varios locales, el precio es el total del grupo: cada local conserva sus mesas y meseros.
+          {fold ? (
+            <Fold text="Sin sorpresas. El anual paga 10 meses. Si tienes varios locales, el precio es el total del grupo: cada local conserva sus mesas y meseros." />
+          ) : (
+            "Sin sorpresas. El anual paga 10 meses. Si tienes varios locales, el precio es el total del grupo: cada local conserva sus mesas y meseros."
+          )}
         </p>
 
         <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Un local o varios">
@@ -42,9 +69,9 @@ export function PricingSection({ onChoose, busy = false }) {
             const chooseClass = `btn mt-6 inline-flex w-full items-center justify-center no-underline ${plan.popular ? "btn-primary" : "btn-ghost"}`;
             return (
               <article key={plan.id} className="card flex flex-col p-6">
-                <h3 className="text-2xl">{plan.title}</h3>
+                <h3 className="text-2xl">{fold ? <Fold text={plan.title} splitBy="char" /> : plan.title}</h3>
                 {plan.popular ? <p className="chip chip-neutral mt-2 w-fit">Más popular</p> : null}
-                <p className="mt-1 text-base text-[var(--ink-soft)]">{plan.subtitle}</p>
+                <p className="mt-1 text-base text-[var(--ink-soft)]">{fold ? <Fold text={plan.subtitle} /> : plan.subtitle}</p>
                 {plan.multi ? (
                   <p className="mt-2 text-base text-[var(--ink-soft)]">
                     Hasta {plan.restaurants} restaurantes. El precio es el total.

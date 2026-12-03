@@ -3,10 +3,32 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import FoldText from "@/components/FoldText";
 import { createClient } from "@/lib/supabase/client";
 import { friendlyAuthError } from "@/lib/brand";
 import { homePath } from "@/lib/modules";
 import ThemeToggle from "@/components/ThemeToggle";
+
+function FoldLine({ text }) {
+  return (
+    <FoldText
+      text={text}
+      foldStyle="paper"
+      splitBy="char"
+      hinge="top"
+      trigger="mount"
+      foldAngle={92}
+      duration={0.65}
+      stagger={0.045}
+      staggerFrom="start"
+      ease="power3.out"
+      perspective={700}
+      creaseShading={0.55}
+      fontSize="inherit"
+      fontWeight="inherit"
+    />
+  );
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -107,9 +129,18 @@ export default function LoginPage() {
     <div className="login-split">
       <aside className="login-aside">
         <p className="brand text-4xl">Wapifood</p>
-        <div>
-          <p className="text-3xl font-extrabold leading-tight">Punto de venta, cocina y menú.</p>
-          <p className="mt-3 text-lg text-[var(--ink-soft)]">Vendes, pasas la comanda y ves qué queda en bodega.</p>
+        <div className="login-mark-stage">
+          <span className="login-mark-float" aria-hidden="true">
+            <span className="login-mark" />
+          </span>
+        </div>
+        <div key={mode}>
+          <p className="text-3xl font-extrabold leading-tight">
+            <FoldLine text="Punto de venta, cocina y menú." />
+          </p>
+          <p className="mt-3 text-lg text-[var(--ink-soft)]">
+            <FoldLine text="Vendes, pasas la comanda y ves qué queda en bodega." />
+          </p>
         </div>
       </aside>
       <div className="login-form-wrap">
@@ -118,11 +149,49 @@ export default function LoginPage() {
           <p className="brand text-3xl">Wapifood</p>
           <ThemeToggle />
         </div>
-        <h1 className="mt-4 text-4xl">{mode === "login" ? "Entra a tu cuenta" : "Crea tu cuenta"}</h1>
+        <h1 className="mt-4 text-4xl">
+          <FoldText
+            key={mode}
+            text={mode === "login" ? "Entra a tu cuenta" : "Crea tu cuenta"}
+            foldStyle="paper"
+            splitBy="char"
+            hinge="top"
+            trigger="mount"
+            foldAngle={92}
+            duration={0.65}
+            stagger={0.045}
+            staggerFrom="start"
+            ease="power3.out"
+            perspective={700}
+            creaseShading={0.55}
+            hoverRefold
+            refoldRadius={140}
+            refoldAngle={45}
+            fontSize="inherit"
+            fontWeight="inherit"
+          />
+        </h1>
         <p className="mt-2 text-lg text-[var(--ink-soft)]">
-          {mode === "login"
-            ? "Usa el correo con el que te registraste."
-            : "Te llega un correo para confirmar. Luego armas tu carta, paso a paso."}
+          <FoldText
+            key={`${mode}-lead`}
+            text={mode === "login"
+              ? "Usa el correo con el que te registraste."
+              : "Te llega un correo para confirmar. Luego armas tu carta, paso a paso."}
+            foldStyle="paper"
+            splitBy="word"
+            hinge="top"
+            trigger="mount"
+            foldAngle={92}
+            duration={0.65}
+            stagger={0.06}
+            staggerFrom="start"
+            ease="power3.out"
+            perspective={700}
+            creaseShading={0.55}
+            fontSize="inherit"
+            fontWeight="inherit"
+            style={{ lineHeight: "inherit", letterSpacing: "inherit" }}
+          />
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-2" aria-label="Entrar o crear cuenta">
@@ -133,6 +202,17 @@ export default function LoginPage() {
             Soy nuevo
           </button>
         </div>
+
+        {mode === "signup" ? (
+          <div className="signup-pitch">
+            <p className="text-3xl font-extrabold leading-tight">
+              <FoldLine text="Punto de venta, cocina y menú." />
+            </p>
+            <p className="mt-2 text-lg text-[var(--ink-soft)]">
+              <FoldLine text="Vendes, pasas la comanda y ves qué queda en bodega." />
+            </p>
+          </div>
+        ) : null}
 
         {mode === "signup" ? (
           <label className="mt-5 block text-base font-bold">

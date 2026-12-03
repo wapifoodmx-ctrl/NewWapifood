@@ -1,6 +1,32 @@
 import Link from "next/link";
+import FoldText from "@/components/FoldText";
 import { PricingSection } from "@/components/PricingSection";
 import ThemeToggle from "@/components/ThemeToggle";
+
+function Fold({ text, trigger = "scroll", splitBy = "word", hoverRefold = false }) {
+  return (
+    <FoldText
+      text={text}
+      foldStyle="paper"
+      splitBy={splitBy}
+      hinge="top"
+      trigger={trigger}
+      foldAngle={92}
+      duration={0.65}
+      stagger={splitBy === "char" ? 0.045 : 0.06}
+      staggerFrom="start"
+      ease="power3.out"
+      perspective={700}
+      creaseShading={0.55}
+      hoverRefold={hoverRefold}
+      refoldRadius={140}
+      refoldAngle={45}
+      fontSize="inherit"
+      fontWeight="inherit"
+      style={splitBy === "word" ? { lineHeight: "inherit", letterSpacing: "inherit" } : undefined}
+    />
+  );
+}
 
 const features = [
   { t: "Punto de venta", d: "Tocas el producto y cobras. El mostrador ya está abierto." },
@@ -38,9 +64,11 @@ export default function LandingPage() {
 
       <section id="contenido" className="entry hero-band">
         <div>
-          <h1>Punto de venta, cocina y menú.</h1>
+          <h1>
+            <Fold text="Punto de venta, cocina y menú." trigger="mount" splitBy="char" hoverRefold />
+          </h1>
           <p className="mt-4 max-w-xl text-xl text-[var(--ink-soft)]">
-            Vendes, pasas la comanda y ves qué queda en bodega, como ya lo usabas.
+            <Fold text="Vendes, pasas la comanda y ves qué queda en bodega, como ya lo usabas." trigger="mount" />
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/login" className="btn btn-lg btn-primary inline-flex items-center justify-center no-underline">
@@ -63,36 +91,42 @@ export default function LandingPage() {
       </section>
 
       <section className="entry start-band">
-        <h2 className="text-4xl">Cómo se empieza</h2>
+        <h2 className="text-4xl">
+          <Fold text="Cómo se empieza" splitBy="char" />
+        </h2>
         <ol className="start-list">
           {steps.map((step, index) => (
             <li key={step.t}>
-              <h3>{index + 1}. {step.t}</h3>
-              <p>{step.d}</p>
+              <h3><Fold text={`${index + 1}. ${step.t}`} splitBy="char" /></h3>
+              <p><Fold text={step.d} /></p>
             </li>
           ))}
         </ol>
       </section>
 
       <section id="modulos" className="entry floor-band">
-        <h2 className="text-4xl">Todo el piso, en un solo lugar</h2>
+        <h2 className="text-4xl">
+          <Fold text="Todo el piso, en un solo lugar" splitBy="char" />
+        </h2>
         <p className="floor-lead max-w-2xl">
-          Para restaurantes, fondas y cafeterías. Del primer pedido al cobro, con el stock incluido. Sin instalar nada raro.
+          <Fold text="Para restaurantes, fondas y cafeterías. Del primer pedido al cobro, con el stock incluido. Sin instalar nada raro." />
         </p>
         <ul className="floor-list">
           {features.map((feature) => (
             <li key={feature.t}>
-              <h3>{feature.t}</h3>
-              <p>{feature.d}</p>
+              <h3><Fold text={feature.t} splitBy="char" /></h3>
+              <p><Fold text={feature.d} /></p>
             </li>
           ))}
         </ul>
       </section>
 
-      <PricingSection />
+      <PricingSection fold />
 
       <section className="entry faq-band">
-        <h2 className="text-4xl">Preguntas frecuentes</h2>
+        <h2 className="text-4xl">
+          <Fold text="Preguntas frecuentes" splitBy="char" />
+        </h2>
         <div className="mt-6">
           {[
             ["¿El anual sale más barato?", "Sí. Pagas 10 meses y usas el plan 12. En cada tarjeta se ve cuánto ahorras."],
@@ -101,15 +135,15 @@ export default function LandingPage() {
             ["¿Hay prueba?", "Puedes armar productos, mesas y tu perfil antes de pagar. Para cobrar en el punto de venta se elige un plan, igual que antes."],
           ].map(([question, answer]) => (
             <details key={question}>
-              <summary>{question}</summary>
-              <p className="mt-2 text-lg text-[var(--ink-soft)]">{answer}</p>
+              <summary><Fold text={question} splitBy="word" /></summary>
+              <p className="mt-2 text-lg text-[var(--ink-soft)]"><Fold text={answer} trigger="mount" /></p>
             </details>
           ))}
         </div>
       </section>
 
       <footer className="entry flex flex-wrap items-center justify-between gap-3 py-8 text-base text-[var(--ink-soft)]">
-        <p>Wapifood. El sistema de tu restaurante.</p>
+        <p><Fold text="Wapifood. El sistema de tu restaurante." /></p>
         <Link href="/terminos" className="font-bold underline">
           Términos
         </Link>

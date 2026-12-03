@@ -414,7 +414,7 @@ input[type="radio"] {
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .login-split {
     grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
     min-height: 100svh;
@@ -427,6 +427,66 @@ input[type="radio"] {
     gap: 1.5rem;
     padding: 2.5rem;
     background: var(--rail);
+  }
+
+  .signup-pitch {
+    display: none;
+  }
+}
+
+.signup-pitch {
+  margin-top: 1.25rem;
+}
+
+/* logo2.png is the white drawing on a transparent canvas (500×346, art 366×277).
+   The mask is scaled past the empty margin so the receipt fills the box,
+   then painted with --ink for the cream rail and the dark rail. */
+.login-mark-stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.login-mark-float {
+  display: block;
+  width: min(15.5rem, 100%);
+  animation: login-mark-rest 3.6s ease-in-out 0.76s infinite alternate;
+}
+
+.login-mark {
+  display: block;
+  width: 100%;
+  aspect-ratio: 366 / 277;
+  background: var(--ink);
+  -webkit-mask: url("/logo2.png") center / 136.6% 124.9% no-repeat;
+  mask: url("/logo2.png") center / 136.6% 124.9% no-repeat;
+  animation: login-mark-print 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes login-mark-print {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.2;
+  }
+  100% {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+
+@keyframes login-mark-rest {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-mark,
+  .login-mark-float {
+    animation: none;
+    clip-path: none;
+    transform: none;
   }
 }
 
