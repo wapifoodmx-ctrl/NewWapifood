@@ -17,7 +17,7 @@ export function HelpChat({ lift = "" }) {
   }, []);
 
   return (
-    <div className={`help-dock fixed z-[1400] ${lift === "high" ? "help-dock-high" : ""}`}>
+    <div className={`help-dock fixed ${lift === "high" ? "help-dock-high" : ""}`}>
       {open ? (
         <div className="mb-2 h-[420px] w-[min(100vw-2rem,22rem)]">
           <AIChatCard

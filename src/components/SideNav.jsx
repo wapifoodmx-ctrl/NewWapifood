@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { navModel, roleLabel } from "@/lib/modules";
 import { Icon } from "@/components/ui/Icon";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -13,6 +13,23 @@ const EMPTY = [];
 const NAV_EVENT = "wapifood-nav";
 
 let openCache = { raw: null, value: EMPTY };
+// Each page mounts its own shell, so the menu would jump to the top.
+let sideScrollTop = 0;
+
+function placeSideScroll(node) {
+  if (node.clientHeight < 8) return;
+  node.scrollTop = sideScrollTop;
+  const active = node.querySelector('.side-sub [aria-current="page"]');
+  if (!active) {
+    sideScrollTop = node.scrollTop;
+    return;
+  }
+  const box = node.getBoundingClientRect();
+  const item = active.getBoundingClientRect();
+  if (item.top < box.top) node.scrollTop -= box.top - item.top;
+  else if (item.bottom > box.bottom) node.scrollTop += item.bottom - box.bottom;
+  sideScrollTop = node.scrollTop;
+}
 
 function subscribe(onChange) {
   window.addEventListener("storage", onChange);
@@ -174,6 +191,11 @@ export function SideNav({
 }) {
   const model = navModel(role);
   const scrollRef = useRef(null);
+  const activeOpen = [...model.sections, ...(model.more.length ? [{ id: "mas", items: model.more }] : [])].some(
+    (section) =>
+      openSections.includes(section.id) &&
+      section.items.some((item) => pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`))),
+  );
   const [account, setAccount] = useState(false);
   const [fly, setFly] = useState(null);
   const closeTimer = useRef(null);
@@ -190,10 +212,22 @@ export function SideNav({
     setFly(null);
   }, [rail]);
 
+  useLayoutEffect(() => {
+    const node = scrollRef.current;
+    if (!node || variant === "sheet" || rail) return undefined;
+    if (node.clientHeight < 8) {
+      const frame = requestAnimationFrame(() => placeSideScroll(node));
+      return () => cancelAnimationFrame(frame);
+    }
+    placeSideScroll(node);
+    return undefined;
+  }, [pathname, activeOpen, rail, variant]);
+
   useEffect(() => {
     const node = scrollRef.current;
     if (!node) return undefined;
     function sync() {
+      if (variant !== "sheet" && !rail && node.clientHeight >= 8) sideScrollTop = node.scrollTop;
       const overflow = node.scrollHeight - node.clientHeight > 8;
       const top = node.scrollTop > 6;
       const bottom = node.scrollTop + node.clientHeight < node.scrollHeight - 6;
@@ -209,10 +243,11 @@ export function SideNav({
     const observer = new ResizeObserver(sync);
     observer.observe(node);
     return () => {
+      if (variant !== "sheet" && !rail && node.scrollTop > 0) sideScrollTop = node.scrollTop;
       node.removeEventListener("scroll", sync);
       observer.disconnect();
     };
-  }, [rail, openSections, role, variant]);
+  }, [rail, role, variant]);
 
   useEffect(() => {
     if (!account && !fly) return undefined;

@@ -703,11 +703,30 @@ input[type="radio"] {
 
 .offline-banner p { margin: 0; }
 
-.help-dock { bottom: 5.75rem; right: 0.75rem; }
-.help-dock-high { bottom: 7.5rem; }
+/* 45 sits above the page and under sheets (70), search (90) and the charge dock (75).
+   1400 painted Ayuda and Ver guía on top of Vender and Cocina, so the tools could not be tapped. */
+.help-dock {
+  bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  right: max(0.75rem, env(safe-area-inset-right));
+  z-index: 45;
+}
+.help-dock-high { bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+@media (max-width: 1023px) {
+  .app-frame:has(.sheet-back) .help-dock {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+.app-frame:has(.sheet-back:not(.lg\:hidden)) .help-dock {
+  visibility: hidden;
+  pointer-events: none;
+}
 @media (min-width: 1024px) {
   .help-dock,
-  .help-dock-high { bottom: 1rem; right: 1rem; }
+  .help-dock-high {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    right: max(1rem, env(safe-area-inset-right));
+  }
   /* Ticket owns the right edge, so the dock sits on the mesas column. */
   .app-frame:has(.pos-shell) .help-dock,
   .app-frame:has(.pos-shell) .help-dock-high {
@@ -1659,8 +1678,8 @@ button.cmdk-item[aria-selected="true"] {
   }
   .app-frame:has(.pos-shell) .help-dock,
   .app-frame:has(.pos-shell) .help-dock-high {
-    right: 0.75rem;
-    bottom: calc(5.6rem + env(safe-area-inset-bottom));
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: calc(6.75rem + env(safe-area-inset-bottom));
   }
   .pos-summary.open > .card {
     display: flex;

@@ -86,8 +86,12 @@ export function TourGuide({ role }) {
           element,
           // Sin `instruction`: en driver 1.14 eso bloquea Siguiente hasta que
           // el toque cae en el hueco, y en varios teléfonos ese toque no cae.
+          // La espera global hacía lo mismo: apagaba Atrás y Siguiente mientras
+          // buscaba el blanco. En el teléfono el menú no está y el paso se quedaba así.
           disableActiveInteraction: !step.interactive,
           advanceOn: step.interactive ? "click" : undefined,
+          waitForElement: step.wait ? 1200 : 0,
+          waitForRemovedElement: 0,
           popover: {
             title: step.title,
             description: step.interactive
@@ -121,12 +125,6 @@ export function TourGuide({ role }) {
         // Un toque en lo oscuro no cierra: en el teléfono se iba y quedaba marcada como vista.
         overlayClickBehavior: "none",
         popoverClass: "wf-tour",
-        waitForElement: 1200,
-        onElementMissing: (_element, _step, opts) => {
-          if (opts.driver.hasNextStep()) opts.driver.moveNext();
-          else opts.driver.destroy();
-          return false;
-        },
         onInteraction: (_element, step, opts) => {
           if (opts.event?.type !== "click" || opts.region === "popover") return;
           if (opts.region === "element" && step?.advanceOn) return;
