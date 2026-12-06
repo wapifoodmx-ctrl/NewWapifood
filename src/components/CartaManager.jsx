@@ -391,7 +391,7 @@ export function CartaManager({ restaurantId, initialProducts, initialCategories,
     <div className="relative">
       <LoadingOverlay visible={loading} message="Procesando carta…" />
 
-      <div className="mb-4 flex flex-wrap gap-1">
+      <div className="mb-4 flex flex-wrap gap-1" data-tour="carta-pestanas">
         {[
           { id: "productos", label: "Productos" },
           { id: "categorias", label: "Categorías" },
@@ -656,7 +656,7 @@ export function CartaManager({ restaurantId, initialProducts, initialCategories,
 
           <form onSubmit={onSave} className="h-fit border border-[var(--color-warm-stone)] bg-[var(--color-paper)] p-4">
             <h2 className="text-xl font-normal">{editingId ? "Editar producto" : "Nuevo producto"}</h2>
-            <label className="mt-3 block text-xs font-semibold uppercase tracking-wide text-[var(--color-espresso)]">
+            <label data-tour="carta-nombre" className="mt-3 block text-xs font-semibold uppercase tracking-wide text-[var(--color-espresso)]">
               Nombre *
               <input
                 required
@@ -681,7 +681,7 @@ export function CartaManager({ restaurantId, initialProducts, initialCategories,
               </select>
             </label>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--color-espresso)]">
+              <label data-tour="carta-precio" className="block text-xs font-semibold uppercase tracking-wide text-[var(--color-espresso)]">
                 Precio *
                 <input
                   value={form.price}
@@ -746,6 +746,7 @@ export function CartaManager({ restaurantId, initialProducts, initialCategories,
             <div className="mt-3 flex gap-2">
               <button
                 type="submit"
+                data-tour="carta-crear"
                 disabled={loading}
                 className="h-11 flex-1 rounded-[3px] bg-[var(--color-onyx-warm)] text-xs font-semibold uppercase text-[var(--color-parchment)] disabled:opacity-60"
               >

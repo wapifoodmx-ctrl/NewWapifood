@@ -56,10 +56,10 @@ export function ChecadorPanel({ restaurantId }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <section className="card p-5">
+      <section data-tour="checador-quien" className="card p-5">
         <h2 className="text-2xl">¿Quién entra?</h2>
         <ul className="mt-3 divide-y divide-[var(--border)]">
-          {waiters.length === 0 ? <li className="py-2 text-[var(--ink-soft)]">No hay meseros activos.</li> : null}
+          {waiters.length === 0 ? <li data-tour="checador-entrada" className="py-2 text-[var(--ink-soft)]">No hay meseros activos.</li> : null}
           {waiters.map((waiter) => {
             const inside = openIds.has(waiter.id);
             return (
@@ -68,7 +68,7 @@ export function ChecadorPanel({ restaurantId }) {
                   <p className="font-bold">{waiter.name}</p>
                   <p className="text-sm text-[var(--ink-soft)]">{inside ? "Está adentro" : "Está afuera"}</p>
                 </div>
-                <button type="button" className={inside ? "btn-danger h-12" : "btn-primary h-12"} disabled={busy} onClick={() => punch(waiter, inside)}>
+                <button type="button" data-tour="checador-entrada" className={inside ? "btn-danger h-12" : "btn-primary h-12"} disabled={busy} onClick={() => punch(waiter, inside)}>
                   {inside ? "Salida" : "Entrada"}
                 </button>
               </li>
@@ -76,7 +76,7 @@ export function ChecadorPanel({ restaurantId }) {
           })}
         </ul>
       </section>
-      <section className="card p-5">
+      <section data-tour="checador-hoy" className="card p-5">
         <h2 className="text-2xl">Hoy</h2>
         <ul className="mt-3 space-y-2">
           {today.length === 0 ? <li className="text-[var(--ink-soft)]">Nadie ha checado hoy.</li> : null}

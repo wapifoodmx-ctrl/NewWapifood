@@ -387,7 +387,7 @@ export function InsumosManager({
         <p className="mt-1 text-xs text-[var(--color-espresso)]">
           Un insumo es un material que consumes al preparar platillos (ej. 5 kg de tortilla). La unidad se guarda en gramos/ml si eliges kilos o litros.
         </p>
-                <label className="mt-3 block text-xs font-semibold uppercase">Nombre
+                <label data-tour="insumo-nombre" className="mt-3 block text-xs font-semibold uppercase">Nombre
                   <input className="mt-1 h-11 w-full border border-[var(--color-warm-stone)] bg-[var(--color-parchment)] px-3 font-normal normal-case" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
                 </label>
                 <label className="mt-2 block text-xs font-semibold uppercase">Tipo
@@ -396,14 +396,14 @@ export function InsumosManager({
                   </select>
                 </label>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <label className="block text-xs font-semibold uppercase">Unidad
+                  <label data-tour="insumo-unidad" className="block text-xs font-semibold uppercase">Unidad
                     <select className="mt-1 h-11 w-full border border-[var(--color-warm-stone)] bg-[var(--color-parchment)] px-2 font-normal normal-case" value={form.unit} onChange={(e) => setForm((f) => ({ ...f, unit: e.target.value }))}>
                       {UNIT_OPTIONS.map((o) => (
                         <option key={o.value} value={o.value}>{o.label}</option>
                       ))}
                     </select>
                   </label>
-                  <label className="block text-xs font-semibold uppercase">Stock
+                  <label data-tour="insumo-stock" className="block text-xs font-semibold uppercase">Stock
                     <input className="mt-1 h-11 w-full border border-[var(--color-warm-stone)] bg-[var(--color-parchment)] px-3 font-normal normal-case" value={form.stock} onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value }))} />
                   </label>
                   <label className="block text-xs font-semibold uppercase">Mínimo
@@ -430,7 +430,7 @@ export function InsumosManager({
                   <input className="mt-1 h-11 w-full border border-[var(--color-warm-stone)] bg-[var(--color-parchment)] px-3 font-normal normal-case" value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} />
                 </label>
                 <div className="mt-3 flex gap-2">
-                  <button type="submit" className="h-11 flex-1 rounded-[3px] bg-[var(--color-onyx-warm)] text-xs font-semibold uppercase text-[var(--color-parchment)]">
+                  <button type="submit" data-tour="insumo-crear" className="h-11 flex-1 rounded-[3px] bg-[var(--color-onyx-warm)] text-xs font-semibold uppercase text-[var(--color-parchment)]">
                     {editingId ? "Guardar" : "Crear"}
                   </button>
                   {editingId ? (

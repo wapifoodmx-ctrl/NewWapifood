@@ -101,7 +101,7 @@ export function ComprasPanel({ restaurantId }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <section className="card p-5">
         <h2 className="text-2xl">Proveedores</h2>
-        <form className="mt-3 grid gap-2" onSubmit={addSupplier}>
+        <form data-tour="compra-proveedor" className="mt-3 grid gap-2" onSubmit={addSupplier}>
           <input className="h-12 border px-3" placeholder="Nombre" value={name} onChange={(e) => setName(e.target.value)} />
           <input className="h-12 border px-3" placeholder="Teléfono, si lo tienes" value={phone} onChange={(e) => setPhone(e.target.value)} />
           <button type="submit" className="btn-primary h-12" disabled={busy}>Guardar proveedor</button>
@@ -124,17 +124,17 @@ export function ComprasPanel({ restaurantId }) {
           </select>
           {lines.map((line, index) => (
             <div key={index} className="grid gap-2 sm:grid-cols-3">
-              <select className="h-12 border px-2" value={line.ingredient_id} onChange={(e) => setLines((rows) => rows.map((row, i) => i === index ? { ...row, ingredient_id: e.target.value } : row))}>
+              <select data-tour={index === 0 ? "compra-insumo" : undefined} className="h-12 border px-2" value={line.ingredient_id} onChange={(e) => setLines((rows) => rows.map((row, i) => i === index ? { ...row, ingredient_id: e.target.value } : row))}>
                 <option value="">Insumo</option>
                 {ingredients.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.unit})</option>)}
               </select>
-              <input className="h-12 border px-3" inputMode="decimal" placeholder="Cantidad" value={line.qty} onChange={(e) => setLines((rows) => rows.map((row, i) => i === index ? { ...row, qty: e.target.value } : row))} />
+              <input data-tour={index === 0 ? "compra-cantidad" : undefined} className="h-12 border px-3" inputMode="decimal" placeholder="Cantidad" value={line.qty} onChange={(e) => setLines((rows) => rows.map((row, i) => i === index ? { ...row, qty: e.target.value } : row))} />
               <input className="h-12 border px-3" inputMode="decimal" placeholder="Costo por unidad" value={line.unit_cost} onChange={(e) => setLines((rows) => rows.map((row, i) => i === index ? { ...row, unit_cost: e.target.value } : row))} />
             </div>
           ))}
           <button type="button" className="btn-ghost h-11" onClick={() => setLines((rows) => [...rows, emptyLine()])}>Otro insumo</button>
           <input className="h-12 border px-3" placeholder="Nota, si hace falta" value={note} onChange={(e) => setNote(e.target.value)} />
-          <button type="submit" className="btn-primary h-12" disabled={busy}>Guardar compra y subir stock</button>
+          <button type="submit" data-tour="compra-guardar" className="btn-primary h-12" disabled={busy}>Guardar compra y subir stock</button>
         </form>
       </section>
 

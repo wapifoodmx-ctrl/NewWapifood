@@ -183,7 +183,7 @@ export function ConfigPanel({ restaurant, profile }) {
             <span className="text-sm text-[var(--color-walnut)]">Sin logo</span>
           )}
         </div>
-        <label className="mt-3 inline-flex h-10 cursor-pointer items-center rounded-[3px] bg-[var(--color-parchment)] px-4 text-xs font-semibold uppercase tracking-wide">
+        <label data-tour="perfil-logo" className="mt-3 inline-flex h-10 cursor-pointer items-center rounded-[3px] bg-[var(--color-parchment)] px-4 text-xs font-semibold uppercase tracking-wide">
           {loading ? "Subiendo…" : "Subir logo"}
           <input type="file" accept="image/*" className="hidden" onChange={onLogo} disabled={loading} />
         </label>
@@ -201,6 +201,7 @@ export function ConfigPanel({ restaurant, profile }) {
             minLength={2}
           />
           <Field
+            tour="perfil-telefono"
             label="Teléfono (10 dígitos)"
             value={form.phone}
             onChange={(v) => set("phone", formatMxPhoneDisplay(v))}
@@ -225,6 +226,7 @@ export function ConfigPanel({ restaurant, profile }) {
           />
           <Field label="Ciudad" value={form.city} onChange={(v) => set("city", v)} />
           <Field
+            tour="perfil-direccion"
             label="Dirección"
             value={form.address}
             onChange={(v) => set("address", v)}
@@ -317,6 +319,7 @@ export function ConfigPanel({ restaurant, profile }) {
         {msg ? <p className="mt-3 text-sm text-[var(--color-sage)]">{msg}</p> : null}
         <button
           type="submit"
+          data-tour="perfil-guardar"
           disabled={loading}
           className="mt-5 h-12 rounded-[3px] bg-[var(--color-onyx-warm)] px-6 text-xs font-semibold uppercase tracking-wide text-[var(--color-parchment)] disabled:opacity-60"
         >
@@ -328,9 +331,9 @@ export function ConfigPanel({ restaurant, profile }) {
   );
 }
 
-function Field({ label, value, onChange, className = "", ...rest }) {
+function Field({ label, value, onChange, className = "", tour, ...rest }) {
   return (
-    <label className={`block text-sm font-semibold ${className}`}>
+    <label data-tour={tour} className={`block text-sm font-semibold ${className}`}>
       {label}
       <input
         value={value}

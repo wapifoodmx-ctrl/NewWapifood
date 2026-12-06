@@ -102,10 +102,12 @@ export function EquipoPanel({ restaurantId, initial, currentUserId, canManage })
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_0.9fr]">
       <section className="card p-5">
-        <h2 className="text-2xl">Quién entra al panel</h2>
-        <p className="mt-1 text-base text-[var(--ink-soft)]">
-          Los meseros de piso no usan esta lista: entran con su código en el menú de mesero. Una persona puede entrar a varios locales del mismo grupo.
-        </p>
+        <div data-tour="equipo-lista">
+          <h2 className="text-2xl">Quién entra al panel</h2>
+          <p className="mt-1 text-base text-[var(--ink-soft)]">
+            Los meseros de piso no usan esta lista: entran con su código en el menú de mesero. Una persona puede entrar a varios locales del mismo grupo.
+          </p>
+        </div>
         <ul className="mt-4 divide-y divide-[var(--border)]">
           {members.map((m) => (
             <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -177,11 +179,11 @@ export function EquipoPanel({ restaurantId, initial, currentUserId, canManage })
         <h2 className="text-2xl">Invitar</h2>
         {canManage ? (
           <form onSubmit={invite} className="mt-3 grid gap-2">
-            <label className="text-sm font-bold">
+            <label data-tour="equipo-correo" className="text-sm font-bold">
               Correo
               <input type="email" required className="mt-1 h-12 w-full rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-3" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="caja@restaurante.com" />
             </label>
-            <label className="text-sm font-bold">
+            <label data-tour="equipo-rol" className="text-sm font-bold">
               Rol
               <select className="mt-1 h-12 w-full rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-2" value={role} onChange={(e) => setRole(e.target.value)}>
                 {ROLES.map((r) => (
@@ -189,7 +191,7 @@ export function EquipoPanel({ restaurantId, initial, currentUserId, canManage })
                 ))}
               </select>
             </label>
-            <button type="submit" className="btn-primary" disabled={busy}>Guardar invitación</button>
+            <button type="submit" data-tour="equipo-invitar" className="btn-primary" disabled={busy}>Guardar invitación</button>
           </form>
         ) : (
           <p className="mt-2 text-[var(--ink-soft)]">Solo dueño y administración invitan o cambian roles.</p>

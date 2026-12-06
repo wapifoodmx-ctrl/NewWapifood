@@ -81,16 +81,16 @@ export function WaitersPanel({ restaurantId, initialWaiters, tables, initialAssi
       <div className="space-y-4">
         <form onSubmit={addWaiter} className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-4">
           <h2 className="text-2xl">Nuevo mesero</h2>
-          <label className="mt-3 block text-sm font-semibold">
+          <label data-tour="mesero-nombre" className="mt-3 block text-sm font-semibold">
             Nombre
             <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-cream)] px-3" />
           </label>
-          <label className="mt-3 block text-sm font-semibold">
+          <label data-tour="mesero-codigo" className="mt-3 block text-sm font-semibold">
             Código de acceso (4–8 dígitos)
             <input required minLength={4} maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="mt-1 h-11 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-cream)] px-3" />
           </label>
           {error ? <p className="mt-2 text-sm text-[var(--color-wine)]">{error}</p> : null}
-          <button type="submit" className="mt-4 h-11 rounded-full bg-[var(--color-ink)] px-5 font-semibold text-[var(--color-cream)]">
+          <button type="submit" data-tour="mesero-guardar" className="mt-4 h-11 rounded-full bg-[var(--color-ink)] px-5 font-semibold text-[var(--color-cream)]">
             Guardar
           </button>
         </form>
@@ -117,7 +117,7 @@ export function WaitersPanel({ restaurantId, initialWaiters, tables, initialAssi
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-4">
+      <div data-tour="mesero-mesas" className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-4">
         <h2 className="text-2xl">Asignar mesas</h2>
         {!selected ? (
           <p className="mt-2 text-sm text-[var(--color-muted)]">Selecciona un mesero para asignarle mesas.</p>

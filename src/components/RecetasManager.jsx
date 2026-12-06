@@ -333,7 +333,7 @@ export function RecetasManager({ products, ingredients, categories = [], initial
           Las cantidades se guardan en unidad base del insumo (g / ml / pza), igual que en WapifoodFront.
         </p>
 
-        <label className="mt-3 block text-xs font-semibold uppercase">
+        <label data-tour="receta-producto" className="mt-3 block text-xs font-semibold uppercase">
           Producto
           <select
             value={productId}
@@ -348,7 +348,7 @@ export function RecetasManager({ products, ingredients, categories = [], initial
           </select>
         </label>
 
-        <label className="mt-2 block text-xs font-semibold uppercase">
+        <label data-tour="receta-insumo" className="mt-2 block text-xs font-semibold uppercase">
           Insumo
           <select
             value={ingredientId}
@@ -363,7 +363,7 @@ export function RecetasManager({ products, ingredients, categories = [], initial
           </select>
         </label>
 
-        <label className="mt-2 block text-xs font-semibold uppercase">
+        <label data-tour="receta-cantidad" className="mt-2 block text-xs font-semibold uppercase">
           Cantidad por porción
           <div className="mt-1 flex gap-2">
             <input
@@ -404,6 +404,7 @@ export function RecetasManager({ products, ingredients, categories = [], initial
 
         <button
           type="submit"
+          data-tour="receta-guardar"
           className="mt-3 h-11 w-full rounded-[3px] bg-[var(--color-onyx-warm)] text-xs font-semibold uppercase text-[var(--color-parchment)]"
         >
           Guardar línea

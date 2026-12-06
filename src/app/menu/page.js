@@ -24,13 +24,13 @@ export default async function MenuIndexPage() {
         </p>
         {rid ? (
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href={`/m/${rid}`} className="btn-primary inline-flex h-12 items-center px-5">
+            <Link data-tour="menu-publico" href={`/m/${rid}`} className="btn-primary inline-flex h-12 items-center px-5">
               Abrir menú público
             </Link>
-            <Link href={`/kiosko/${rid}`} className="btn-ghost inline-flex h-12 items-center px-5">
+            <Link data-tour="menu-kiosko" href={`/kiosko/${rid}`} className="btn-ghost inline-flex h-12 items-center px-5">
               Abrir kiosko
             </Link>
-            <Link href={`/mesero/${rid}`} className="btn-ghost inline-flex h-12 items-center px-5">
+            <Link data-tour="menu-mesero" href={`/mesero/${rid}`} className="btn-ghost inline-flex h-12 items-center px-5">
               Acceso mesero
             </Link>
           </div>
