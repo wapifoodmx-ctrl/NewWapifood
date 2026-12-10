@@ -63,6 +63,7 @@
   --rail: #f3e6da;
   --touch: 48px;
   --touch-lg: 56px;
+  --device-offset: 0px;
   --font-display: var(--font-display), Fraunces, Georgia, serif;
   --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
 
@@ -203,6 +204,11 @@ button.icon-btn {
   min-width: 0;
   max-width: 100%;
   overflow-x: clip;
+}
+
+.app-frame {
+  --side-wide: 248px;
+  --side-rail: 128px;
 }
 
 input[type="file"] {
@@ -366,6 +372,84 @@ input[type="radio"] {
   margin: 0.35rem 0 0;
   color: var(--ink-soft);
   font-size: 1.05rem;
+}
+
+.entry-menu {
+  position: relative;
+}
+
+.entry-menu-panel {
+  position: fixed;
+  z-index: 40;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.entry-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--touch);
+  padding: 0.65rem 0.7rem;
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.entry-menu-item:hover,
+.entry-menu-item:focus-visible {
+  background: var(--surface-2);
+}
+
+.entry-menu-item strong,
+.entry-menu-item small {
+  display: block;
+}
+
+.entry-menu-item strong {
+  font-size: 1.05rem;
+}
+
+.entry-menu-item small {
+  margin-top: 0.1rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.entry-menu-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--primary-solid);
+}
+
+.device-menu {
+  --device-offset: 3.5rem;
+}
+
+.device-mesa-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .faq-band details {
@@ -543,6 +627,19 @@ input[type="radio"] {
   border: 1px solid var(--border);
 }
 
+.btn-primary.mesa-pick,
+.btn-ghost.mesa-pick {
+  display: inline-flex;
+  width: 100%;
+  min-height: 4.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.5rem;
+  line-height: 1.05;
+  overflow: visible;
+}
+
 .btn-danger {
   background: transparent;
   color: var(--wine);
@@ -610,6 +707,21 @@ input[type="radio"] {
 .btn-lg,
 .wf-btn {
   z-index: 1;
+}
+
+.mesa-pick,
+.btn-primary.mesa-pick,
+.btn-ghost.mesa-pick {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+.mesa-pick::after,
+.btn-primary.mesa-pick::after,
+.btn-ghost.mesa-pick::after {
+  content: none;
 }
 
 .wf-input {
@@ -727,11 +839,16 @@ input[type="radio"] {
     bottom: calc(1rem + env(safe-area-inset-bottom));
     right: max(1rem, env(safe-area-inset-right));
   }
-  /* Ticket owns the right edge, so the dock sits on the mesas column. */
+  /* Ticket owns the right edge, so the dock sits on the mesas column, past the side menu. */
   .app-frame:has(.pos-shell) .help-dock,
   .app-frame:has(.pos-shell) .help-dock-high {
     right: auto;
-    left: 1rem;
+    left: calc(var(--side-wide) + 1rem);
+    transition: left 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .app-frame:has(.app-side-slot.is-rail):has(.pos-shell) .help-dock,
+  .app-frame:has(.app-side-slot.is-rail):has(.pos-shell) .help-dock-high {
+    left: calc(var(--side-rail) + 1rem);
   }
 }
 
@@ -770,8 +887,6 @@ input[type="radio"] {
 }
 
 .app-side-slot {
-  --side-wide: 248px;
-  --side-rail: 128px; /* avatar, theme control, and the seam grip */
   --side-ease: cubic-bezier(0.23, 1, 0.32, 1);
   position: sticky;
   top: 0;
@@ -1676,10 +1791,11 @@ button.cmdk-item[aria-selected="true"] {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
     max-height: calc(100dvh - 5.5rem - env(safe-area-inset-bottom));
   }
+  /* Above the tab bar (4.75rem) and the charge dock that used to sit on the screen edge (6.75rem). */
   .app-frame:has(.pos-shell) .help-dock,
   .app-frame:has(.pos-shell) .help-dock-high {
     right: max(0.75rem, env(safe-area-inset-right));
-    bottom: calc(6.75rem + env(safe-area-inset-bottom));
+    bottom: calc(11.5rem + env(safe-area-inset-bottom));
   }
   .pos-summary.open > .card {
     display: flex;

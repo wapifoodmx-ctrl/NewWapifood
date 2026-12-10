@@ -153,7 +153,7 @@ const TOPICS = [
     words: ["salon"],
     block: ["mesero"],
     answer:
-      "En Mesas creas el punto de venta y las mesas del salón. Los estados son Libre, Ocupada y No disponible. No se manda un pedido a una mesa no disponible.\nEl QR impreso no cambia: es la dirección del local y el número de mesa. Hay que abrir la mesa para que el celular pueda pedir. Al cobrar, esa sesión del QR deja de servir.\nLiberar mesas vacías suelta las que no tienen cuenta. Si la mesa ya tuvo cuentas, no se borra: se desactiva para conservar el historial.",
+      "Al activar el plan se crean la caja, el kiosko y las mesas del salón, del 1 al tope del paquete. Los estados son Libre, Ocupada y No disponible. No se manda un pedido a una mesa no disponible.\nEl QR impreso no cambia: es la dirección del local y el número de mesa. Hay que abrir la mesa para que el celular pueda pedir. Al cobrar, esa sesión del QR deja de servir.\nLiberar mesas vacías suelta las que no tienen cuenta. Si la mesa ya tuvo cuentas, no se borra: se desactiva para conservar el historial.",
   },
   {
     id: "mesero",
@@ -165,7 +165,7 @@ const TOPICS = [
     id: "kiosko",
     strong: ["kiosko", "autoservicio"],
     answer:
-      "El kiosko es el pedido del cliente en el local, sin mesero y sin mesa.\nUsa la misma carta. No lleva descuentos de caja. El inventario de ese pedido también baja al cobrar, no antes.\nEl horario del local no apaga el kiosko ni la tablet. Sí puede apagar el menú de domicilio.",
+      "El kiosko es el pedido del cliente en el local, sin mesero y sin mesa.\nSe abre desde el inicio, con la cuenta del local, y no muestra el resto del sistema.\nUsa la misma carta. No lleva descuentos de caja. El inventario de ese pedido también baja al cobrar, no antes.\nEl horario del local no apaga el kiosko ni la tablet. Sí puede apagar el menú de domicilio.",
   },
   {
     id: "domicilio",
@@ -179,7 +179,7 @@ const TOPICS = [
     words: ["qr"],
     block: ["ticket", "beeper"],
     answer:
-      "Menú para clientes es la carta pública, con foto y precio.\nSi exiges código de confirmación, se genera en Mi perfil, de 4 a 6 dígitos, y el comensal lo pide en la mesa.\nEl horario de Mi perfil puede cerrar ese menú fuera de hora. El kiosko y la tablet siguen disponibles.",
+      "Menú para clientes se abre desde el inicio, con la cuenta del local.\nDespués se elige la mesa. Ese número se queda en el aparato y la comanda llega a cocina con esa mesa.\nEl cliente ve la carta y pide. No ve caja, cocina ni el resto.\nEl QR impreso sigue abriendo la carta pública. Si exiges código de confirmación, se genera en Mi perfil y el comensal lo pide ahí.\nEl horario de Mi perfil puede cerrar ese menú fuera de hora. El kiosko sigue disponible.",
   },
   {
     id: "ticket",
@@ -242,7 +242,7 @@ const TOPICS = [
     id: "pantallas",
     strong: ["pantalla", "monitor de cocina", "carrusel"],
     answer:
-      "Pantallas manda la cocina a un monitor. El carrusel arma listas de productos para mostrar.\nEs una vista de lectura. El trabajo de marcar listo se hace en Cocina.",
+      "Pantallas se abre desde el inicio, con la cuenta del local.\nMuestra los productos en bucle para la televisión. Si armaste listas, usa ese orden.\nNo abre caja ni cocina. El trabajo de marcar listo se hace en Cocina.",
   },
   {
     id: "pin",

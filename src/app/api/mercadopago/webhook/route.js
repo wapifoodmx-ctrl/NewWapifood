@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { ensurePaidChannels } from "@/lib/channelTables";
+import { planMeta } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canonicalPlanId, mpFetch, parseExternalReference, planAmount, verifyMercadoPagoWebhook } from "@/lib/mercadopago";
 
@@ -44,6 +46,7 @@ async function activateFromPayment(paymentId) {
     p_provider_ref: String(paymentId),
   });
   if (!rpc.error) {
+    await ensurePaidChannels(admin, restaurantId, planMeta(planId).mesas);
     return { ok: true, reason: "activado" };
   }
   const rpcMsg = rpc.error.message || "";
@@ -60,6 +63,7 @@ async function activateFromPayment(paymentId) {
     .eq("status", "active")
     .maybeSingle();
   if (existing) {
+    await ensurePaidChannels(admin, restaurantId, planMeta(planId).mesas);
     return { ok: true, reason: "ya activo" };
   }
 
@@ -88,6 +92,7 @@ async function activateFromPayment(paymentId) {
     return { ok: false, reason: error.message };
   }
 
+  await ensurePaidChannels(admin, restaurantId, planMeta(planId).mesas);
   return { ok: true, reason: "activado" };
 }
 

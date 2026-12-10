@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EntryMenu } from "@/components/EntryMenu";
 import FoldText from "@/components/FoldText";
 import { PricingSection } from "@/components/PricingSection";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -46,16 +47,14 @@ const steps = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <header className="entry flex items-center justify-between gap-3 py-5">
+      <header className="entry flex flex-wrap items-center justify-between gap-3 py-5">
         <p className="brand text-3xl">Wapifood</p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <ThemeToggle />
           <Link href="/precios" className="btn btn-ghost hidden items-center justify-center no-underline sm:inline-flex">
             Precios
           </Link>
-          <Link href="/login" className="btn btn-ghost hidden items-center justify-center no-underline sm:inline-flex">
-            Entrar
-          </Link>
+          <EntryMenu />
           <Link href="/login" className="btn btn-primary inline-flex items-center justify-center no-underline">
             Crear cuenta
           </Link>

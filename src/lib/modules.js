@@ -8,9 +8,9 @@ export const MODULES = [
   { id: "kitchen", title: "Cocina", href: "/cocina", group: "ops", icon: "flame", hint: "Comandas en vivo" },
   { id: "mesas", title: "Mesas", href: "/mesas", group: "setup", icon: "table", hint: "Mapa del salón" },
   { id: "meseros", title: "Meseros", href: "/meseros", group: "setup", icon: "users", hint: "Códigos y mesas" },
-  { id: "kiosko", title: "Kiosko", href: "/kiosko", group: "ops", icon: "tablet", hint: "Pedido en el local" },
-  { id: "menu-cliente", title: "Menú para clientes", href: "/menu", group: "ops", icon: "qr", hint: "QR y domicilio" },
-  { id: "pantallas", title: "Pantallas", href: "/pantallas", group: "ops", icon: "screen", hint: "Cocina en una pantalla" },
+  { id: "kiosko", title: "Kiosko", href: "/kiosko", group: "ops", icon: "tablet", hint: "Pedido en el local", surface: "device" },
+  { id: "menu-cliente", title: "Menú para clientes", href: "/menu", group: "ops", icon: "qr", hint: "Pedido en la mesa", surface: "device" },
+  { id: "pantallas", title: "Pantallas", href: "/pantallas", group: "ops", icon: "screen", hint: "Productos en bucle", surface: "device" },
   { id: "checador", title: "Checador", href: "/checador", group: "ops", icon: "clock", hint: "Entrada y salida" },
   { id: "carta", title: "Productos", href: "/carta", group: "setup", icon: "dish", hint: "La carta: precios y fotos", alias: "platillos carta menu" },
   { id: "insumos", title: "Inventario", href: "/insumos", group: "setup", icon: "box", hint: "Insumos y piezas", alias: "insumos bodega" },
@@ -37,7 +37,7 @@ export const NAV_GROUPS = [
 /** Escritorio y teléfono leen esta misma lista. Cada id aparece una vez. */
 export const NAV_SECTIONS = [
   { id: "vender", label: "Vender", icon: "register", items: ["pos", "tickets", "turno", "propinas"] },
-  { id: "piso", label: "Cocina y piso", icon: "flame", items: ["kitchen", "mesas", "meseros", "kiosko", "menu-cliente", "pantallas", "checador"] },
+  { id: "piso", label: "Cocina y piso", icon: "flame", items: ["kitchen", "mesas", "meseros", "checador"] },
   { id: "carta", label: "Carta e inventario", icon: "dish", items: ["carta", "insumos", "compras", "recetas", "listas", "importar"] },
   { id: "cuenta", label: "Tu negocio", icon: "store", items: ["dashboard", "reportes", "empezar", "config", "equipo", "clientes", "pagos", "masa"] },
 ];
@@ -53,14 +53,15 @@ const PINS = {
 const ROLE_MAIN = {
   owner: null,
   admin: null,
-  piso: ["dashboard", "pos", "kitchen", "tickets", "mesas", "meseros", "kiosko", "menu-cliente", "pantallas"],
-  cocina: ["dashboard", "kitchen", "tickets", "pantallas"],
+  piso: ["dashboard", "pos", "kitchen", "tickets", "mesas", "meseros"],
+  cocina: ["dashboard", "kitchen", "tickets"],
 };
 
 const MORE = {};
 
 function moduleById(id) {
-  return MODULES.find((item) => item.id === id);
+  const item = MODULES.find((entry) => entry.id === id);
+  return item && item.surface !== "device" ? item : undefined;
 }
 
 function roleKey(role) {
@@ -85,7 +86,7 @@ export function navModel(role) {
       .map(moduleById)
       .filter((item) => item && !pinIds.has(item.id) && !moreIds.has(item.id) && (!mainIds || mainIds.has(item.id))),
   })).filter((section) => section.items.length);
-  const more = MODULES.filter((item) => moreIds.has(item.id));
+  const more = MODULES.filter((item) => item.surface !== "device" && moreIds.has(item.id));
   return { pins, sections, more };
 }
 
@@ -104,7 +105,7 @@ const TILES = {
   owner: ["pos", "kitchen", "mesas", "tickets", "carta", "empezar"],
   admin: ["pos", "kitchen", "mesas", "tickets", "carta", "equipo"],
   piso: ["pos", "mesas", "kitchen", "tickets"],
-  cocina: ["kitchen", "tickets", "pantallas"],
+  cocina: ["kitchen", "tickets", "dashboard"],
 };
 
 export function modulesForMode() {
@@ -119,7 +120,7 @@ export function tilesForRole(role) {
 export function primaryModules(role) {
   const ids =
     role === "cocina"
-      ? ["kitchen", "tickets", "pantallas", "dashboard"]
+      ? ["kitchen", "tickets", "dashboard"]
       : role === "piso"
         ? ["pos", "mesas", "kitchen", "tickets"]
         : ["pos", "kitchen", "mesas", "dashboard"];

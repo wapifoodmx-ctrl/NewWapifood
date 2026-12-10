@@ -52,7 +52,7 @@ export function PantallasCarousel({ screens = SCREENS, interval = 12000 }) {
             {paused ? "▶" : "⏸"}
           </button>
           <button type="button" onClick={next} className="btn-ghost px-3" aria-label="Siguiente">›</button>
-          <button type="button" onClick={() => router.push("/pantallas")} className="btn-ghost px-3" aria-label="Salir">✕</button>
+          <button type="button" onClick={() => router.push("/dashboard")} className="btn-ghost px-3" aria-label="Salir">✕</button>
         </div>
       </div>
       {/* Dots */}

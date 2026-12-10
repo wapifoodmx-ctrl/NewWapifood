@@ -5,7 +5,11 @@ import { MODULES, modulesInGroup, navModel } from "../src/lib/modules.js";
 test("el dueño ve cada pantalla una sola vez", () => {
   const model = navModel("owner");
   const ids = model.sections.flatMap((section) => section.items.map((item) => item.id));
-  assert.deepEqual(ids.slice().sort(), MODULES.map((item) => item.id).sort());
+  const panel = MODULES.filter((item) => item.surface !== "device").map((item) => item.id);
+  assert.deepEqual(ids.slice().sort(), panel.sort());
+  for (const id of ["kiosko", "menu-cliente", "pantallas"]) {
+    assert.equal(ids.includes(id), false);
+  }
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(model.pins.length, 0);
   assert.equal(model.more.length, 0);

@@ -69,29 +69,10 @@ export function MesasManager({ restaurantId, initialTables, tableLimit = null, s
 
   const [pin, setPin] = useState("");
   const [err, setErr] = useState("");
-  const [msg, setMsg] = useState("");
-
-  async function ensureDefaults() {
-    setErr("");
-    setMsg("");
-    const supabase = createClient();
-    const { error } = await supabase.rpc("ensure_channel_tables", {
-      p_restaurant: restaurantId,
-    });
-    if (error) return setErr(friendlyError(error.message));
-    const { data } = await supabase
-      .from("dining_tables")
-      .select("*")
-      .eq("restaurant_id", restaurantId)
-      .order("number");
-    setTables(data || []);
-    setMsg("Canales base listos: caja (mesa 1) y kiosko.");
-  }
 
   async function addTable(e) {
     e.preventDefault();
     setErr("");
-    setMsg("");
     const n = Number(number);
     const s = Number(seats);
     if (!n || n < 1) return setErr("Número de mesa inválido");
@@ -252,9 +233,6 @@ export function MesasManager({ restaurantId, initialTables, tableLimit = null, s
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={ensureDefaults} className="btn btn-ghost">
-            Crear caja + kiosko base
-          </button>
           <button type="button" data-tour="qr-imprimir" onClick={() => printQr(tables)} className="btn btn-primary">
             Imprimir todos
           </button>
@@ -266,10 +244,9 @@ export function MesasManager({ restaurantId, initialTables, tableLimit = null, s
               Piso y tablet: {tables.filter((t) => t.active !== false && (t.channel_type === "piso" || t.channel_type === "tablet")).length}/{tableLimit}
             </span>
           ) : null}
-          {msg ? <span className="text-sm text-[var(--color-sage)]">{msg}</span> : null}
         </div>
         {!tables.length ? (
-          <EmptyState icon="table" title="Todavía no hay mesas" text="Crea la caja, el kiosko o la primera mesa del salón." />
+          <EmptyState icon="table" title="Todavía no hay mesas" text="Crea la primera mesa del salón. La caja y el kiosko aparecen solos cuando el plan está pagado." />
         ) : null}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {tables.map((t) => {

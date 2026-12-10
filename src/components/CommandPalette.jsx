@@ -29,7 +29,7 @@ export function CommandPalette({ open, onClose }) {
 
   const items = useMemo(() => {
     const needle = fold(query.trim());
-    const all = [...MODULES, HELP];
+    const all = [...MODULES.filter((item) => item.surface !== "device"), HELP];
     if (!needle) return all;
     return all.filter((item) => fold(`${item.title} ${item.short || ""} ${item.hint} ${item.alias || ""}`).includes(needle));
   }, [query]);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { screenFlag, shouldAutoShowTour, TOURS, tourForPath } from "../src/lib/tours.js";
+import { screenFlag, shouldAutoShowTour, TOURS, tourAdvanceLabel, tourBlockedLocally, tourForPath, tourSeenStorageKey, tourStepHint, withTourSeen } from "../src/lib/tours.js";
 
 test("la bandera es de esa pantalla", () => {
   assert.equal(screenFlag("/pos"), "pantalla:/pos");
@@ -12,6 +12,29 @@ test("la guía sola sale solo si esa pantalla y ese recorrido están nuevos", ()
   assert.equal(shouldAutoShowTour(false, false), true);
   assert.equal(shouldAutoShowTour(true, false), false);
   assert.equal(shouldAutoShowTour(false, true), false);
+});
+
+test("en este aparato una pantalla vista no vuelve a abrir la guía", () => {
+  assert.equal(tourSeenStorageKey("user-1"), "wapifood-tours:user-1");
+  assert.equal(tourBlockedLocally(null, ["pantalla:/pos", "venta"]), false);
+  const saved = withTourSeen(null, ["pantalla:/pos", "venta"]);
+  assert.equal(tourBlockedLocally(saved, ["pantalla:/pos"]), true);
+  assert.equal(tourBlockedLocally(saved, ["venta"]), true);
+  assert.equal(tourBlockedLocally(saved, ["pantalla:/cocina", "cocina"]), false);
+  const again = withTourSeen(saved, ["pantalla:/cocina"]);
+  assert.equal(tourBlockedLocally(again, ["venta"]), true);
+  assert.equal(tourBlockedLocally(again, ["pantalla:/cocina"]), true);
+});
+
+test("el último paso dice Listo y los demás Siguiente", () => {
+  assert.equal(tourAdvanceLabel(false), "Siguiente");
+  assert.equal(tourAdvanceLabel(true), "Listo");
+  assert.equal(tourStepHint("Cobra.", { last: false }), "Cobra. Toca Siguiente.");
+  assert.equal(tourStepHint("Cobra.", { last: true }), "Cobra. Toca Listo.");
+  assert.equal(
+    tourStepHint("Cobra.", { interactive: true, last: true }),
+    "Cobra. Toca lo iluminado para seguir, o Listo.",
+  );
 });
 
 test("cada pantalla tiene un solo recorrido automático", () => {
@@ -47,10 +70,12 @@ test("cada pantalla tiene un solo recorrido automático", () => {
   assert.equal(tourForPath("/meseros", "admin"), "meseros");
   assert.equal(tourForPath("/meseros", "piso"), null);
   assert.equal(tourForPath("/meseros", "cocina"), null);
-  assert.equal(tourForPath("/menu", "owner"), "menuQr");
-  assert.equal(tourForPath("/menu", "admin"), "menuQr");
-  assert.equal(tourForPath("/menu", "piso"), "menuQr");
+  assert.equal(tourForPath("/menu", "owner"), null);
+  assert.equal(tourForPath("/menu", "admin"), null);
+  assert.equal(tourForPath("/menu", "piso"), null);
   assert.equal(tourForPath("/menu", "cocina"), null);
+  assert.equal(tourForPath("/kiosko", "owner"), null);
+  assert.equal(tourForPath("/pantallas", "owner"), null);
   assert.equal(tourForPath("/propinas", "owner"), "propinas");
   assert.equal(tourForPath("/propinas", "admin"), "propinas");
   assert.equal(tourForPath("/propinas", "piso"), "propinas");
@@ -117,13 +142,11 @@ test("la guía de meseros señala el alta y las mesas", () => {
   }
 });
 
-test("la guía del menú señala las tres puertas", () => {
-  const source = readFileSync(new URL("../src/app/menu/page.js", import.meta.url), "utf8");
-  assert.deepEqual(TOURS.menuQr.paths, ["/menu"]);
-  assert.equal(TOURS.menuQr.steps.length, 3);
-  for (const step of TOURS.menuQr.steps) {
-    assert.match(source, new RegExp(`data-tour="${step.tour}"`));
-  }
+test("kiosko, menú y pantallas no abren la guía del sistema", () => {
+  assert.equal(TOURS.menuQr, undefined);
+  assert.equal(tourForPath("/menu", "piso"), null);
+  assert.equal(tourForPath("/kiosko", "admin"), null);
+  assert.equal(tourForPath("/pantallas", "cocina"), null);
 });
 
 test("la guía de propinas señala el día y el cierre", () => {

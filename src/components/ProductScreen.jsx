@@ -9,7 +9,7 @@ const MODES = [
   { id: "compact", label: "Compacto" },
 ];
 
-export function ProductScreen({ restaurant, listName, products }) {
+export function ProductScreen({ restaurant, listName, products, toolbar = null }) {
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState("single");
   const [paused, setPaused] = useState(false);
@@ -63,6 +63,7 @@ export function ProductScreen({ restaurant, listName, products }) {
             {paused ? "Reanudar" : "Pausa"}
           </button>
           <button type="button" className="btn-ghost px-3" onClick={fullscreen}>Pantalla completa</button>
+          {toolbar}
         </div>
       </header>
       {count === 0 ? (

@@ -11,7 +11,7 @@ import { HelpChat } from "@/components/HelpChat";
 import { Icon } from "@/components/ui/Icon";
 import { CommandPalette } from "@/components/CommandPalette";
 import { SideNav, useNavPrefs, useRailMotion } from "@/components/SideNav";
-import { TourGuide, startTour } from "@/components/tours/TourGuide";
+import { TourGuide } from "@/components/tours/TourGuide";
 
 export function AppShell({
   children,
@@ -161,9 +161,6 @@ export function AppShell({
                 </Link>
               ) : null}
               <ThemeToggle className={focus ? "" : "lg:hidden"} />
-              <button type="button" className="btn-ghost hidden h-12 items-center justify-center whitespace-nowrap px-4 text-center leading-none sm:inline-flex" onClick={() => startTour(undefined, { force: true })}>
-                Ver guía
-              </button>
               {focus ? (
                 <button type="button" className="btn-ghost hidden h-12 items-center justify-center whitespace-nowrap px-4 text-center leading-none lg:inline-flex" onClick={signOut}>
                   Salir

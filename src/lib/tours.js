@@ -138,16 +138,6 @@ export const TOURS = {
       { tour: "mesero-mesas", title: "Las mesas", text: "Toca al mesero en la lista y luego sus mesas. Sin eso no ve el salón." },
     ],
   },
-  menuQr: {
-    title: "Menú para clientes",
-    roles: ["owner", "admin", "piso"],
-    paths: ["/menu"],
-    steps: [
-      { tour: "menu-publico", title: "El menú público", text: "Este enlace es lo que abre el QR de la mesa. El cliente ve la carta y pide." },
-      { tour: "menu-kiosko", title: "El kiosko", text: "La tablet del local. El cliente arma su pedido sin mesero." },
-      { tour: "menu-mesero", title: "Acceso mesero", text: "Aquí el mesero escribe el código de 4 a 8 dígitos que guardaste en Meseros." },
-    ],
-  },
   propinas: {
     title: "Propinas",
     roles: ["owner", "admin", "piso"],
@@ -190,6 +180,46 @@ export function screenFlag(pathname) {
 /** La guía sola sale la primera vez que entran a esa pantalla. */
 export function shouldAutoShowTour(screenSeen, tourSeen) {
   return !screenSeen && !tourSeen;
+}
+
+/** En este aparato, por persona. Así no se repite si la base tarda o falla. */
+export function tourSeenStorageKey(userId) {
+  return `wapifood-tours:${userId}`;
+}
+
+export function readSeenTours(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((id) => typeof id === "string" && id);
+  } catch {
+    return [];
+  }
+}
+
+export function tourBlockedLocally(raw, ids) {
+  const seen = new Set(readSeenTours(raw));
+  return ids.some((id) => id && seen.has(id));
+}
+
+export function withTourSeen(raw, ids) {
+  const seen = new Set(readSeenTours(raw));
+  for (const id of ids) {
+    if (id) seen.add(id);
+  }
+  return JSON.stringify([...seen]);
+}
+
+/** En el último paso el botón dice Listo, así que el texto también. */
+export function tourAdvanceLabel(last) {
+  return last ? "Listo" : "Siguiente";
+}
+
+export function tourStepHint(text, { interactive = false, last = false } = {}) {
+  const label = tourAdvanceLabel(last);
+  if (interactive) return `${text} Toca lo iluminado para seguir, o ${label}.`;
+  return `${text} Toca ${label}.`;
 }
 
 export function homeTour(pathname, role) {

@@ -1,43 +1,51 @@
 export const dynamic = "force-dynamic";
 
-import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { requireTenantOperational } from "@/lib/auth";
+import { MenuDevice } from "@/components/device/MenuDevice";
+import { readSession } from "@/lib/auth";
+import { ensurePaidChannels } from "@/lib/channelTables";
+import { choosableTables } from "@/lib/device";
+import { loadPublicMenu } from "@/lib/publicMenu";
 
 export default async function MenuIndexPage() {
-  const { membership, operational, setupOnly } = await requireTenantOperational();
-  const rid = membership?.restaurant_id;
-  const name = membership?.restaurants?.name || "Tu restaurante";
+  const session = await readSession();
+  if (!session.user) return <MenuDevice phase="login" />;
+
+  const rid = session.membership?.restaurant_id;
+  if (!rid) return <MenuDevice phase="empty" />;
+
+  const data = await loadPublicMenu(rid);
+  if (!data) return <MenuDevice phase="missing" />;
+  if (!data.canOperate) {
+    return <MenuDevice phase="inactive" restaurantName={data.restaurant?.name} />;
+  }
+
+  const limit = await ensurePaidChannels(session.supabase, rid);
+  const { data: liveTables } = await session.supabase
+    .from("dining_tables")
+    .select("id,number,seats,channel_type,state,active")
+    .eq("restaurant_id", rid)
+    .order("number");
+  const source = liveTables || data.tables || [];
 
   return (
-    <AppShell
-      title="Menú QR"
-      restaurantName={name}
-      role={membership?.role}
-      operational={operational}
-      setupOnly={setupOnly}
-    >
-      <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-6">
-        <h2 className="text-2xl">Menú digital / QR</h2>
-        <p className="mt-2 text-[var(--color-muted)]">
-          Comparte este enlace con tus clientes. Requiere plan activo.
-        </p>
-        {rid ? (
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link data-tour="menu-publico" href={`/m/${rid}`} className="btn-primary inline-flex h-12 items-center px-5">
-              Abrir menú público
-            </Link>
-            <Link data-tour="menu-kiosko" href={`/kiosko/${rid}`} className="btn-ghost inline-flex h-12 items-center px-5">
-              Abrir kiosko
-            </Link>
-            <Link data-tour="menu-mesero" href={`/mesero/${rid}`} className="btn-ghost inline-flex h-12 items-center px-5">
-              Acceso mesero
-            </Link>
-          </div>
-        ) : (
-          <p className="mt-4 text-[var(--color-wine)]">Sin restaurante vinculado.</p>
-        )}
-      </div>
-    </AppShell>
+    <MenuDevice
+      phase="ready"
+      restaurantId={rid}
+      restaurantName={data.restaurant?.name}
+      tableLimit={limit}
+      tables={choosableTables(source, limit)}
+      menu={{
+        restaurant: data.restaurant,
+        theme: data.theme,
+        products: data.products,
+        categories: data.categories,
+        tables: source,
+        productExtras: data.extras || [],
+        modifierGroups: data.modifierGroups || [],
+        modifierLinks: data.modifierLinks || [],
+        removableLines: data.removableLines || [],
+        schedule: data.profile?.schedule || "",
+      }}
+    />
   );
 }

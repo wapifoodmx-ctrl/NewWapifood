@@ -1,37 +1,91 @@
 export const dynamic = "force-dynamic";
 
-import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { requireTenantOperational } from "@/lib/auth";
+import { DeviceExit } from "@/components/device/DeviceExit";
+import { DeviceLock } from "@/components/device/DeviceLock";
+import { DeviceLoginScreen } from "@/components/device/DeviceLogin";
+import { DeviceNotice } from "@/components/device/DeviceNotice";
+import { DigitalMenu } from "@/components/DigitalMenu";
+import { readSession } from "@/lib/auth";
+import { ensurePaidChannels } from "@/lib/channelTables";
+import { loadPublicMenu } from "@/lib/publicMenu";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function KioskoIndexPage() {
-  const { membership, operational, setupOnly } = await requireTenantOperational();
-  const rid = membership?.restaurant_id;
+  const session = await readSession();
+  if (!session.user) {
+    return (
+      <DeviceLoginScreen
+        mode="kiosko"
+        title="Entra al kiosko"
+        lead="Usa la cuenta del local. El cliente pide aquí, sin ver el resto del sistema."
+      />
+    );
+  }
+
+  const rid = session.membership?.restaurant_id;
+  if (!rid) {
+    return (
+      <DeviceNotice
+        mode="kiosko"
+        title="Sin local"
+        text="Esta cuenta todavía no tiene un restaurante. Entra al sistema, crea el local y vuelve aquí."
+      />
+    );
+  }
+
+  const data = await loadPublicMenu(rid);
+  if (!data) {
+    return <DeviceNotice mode="kiosko" title="Kiosko no disponible" text="No pudimos abrir la carta de este local." />;
+  }
+  if (!data.canOperate) {
+    return (
+      <DeviceNotice
+        mode="kiosko"
+        title="Kiosko inactivo"
+        text="Se necesita un plan activo para recibir pedidos en el kiosko."
+      />
+    );
+  }
+
+  const supabase = await createClient();
+  await ensurePaidChannels(supabase, rid);
+  let kioskTable = data.tables.find((table) => table.channel_type === "kiosko") || null;
+  if (!kioskTable) {
+    const { data: created } = await supabase
+      .from("dining_tables")
+      .select("id,number,channel_type")
+      .eq("restaurant_id", rid)
+      .eq("channel_type", "kiosko")
+      .eq("active", true)
+      .limit(1)
+      .maybeSingle();
+    if (created) kioskTable = created;
+  }
+  if (!kioskTable) {
+    const { data: kid } = await supabase.rpc("ensure_kiosk_table", { p_restaurant: rid });
+    if (kid) kioskTable = { id: kid, number: 99, channel_type: "kiosko" };
+  }
 
   return (
-    <AppShell
-      title="Kiosko"
-      restaurantName={membership?.restaurants?.name}
-      role={membership?.role}
-      operational={operational}
-      setupOnly={setupOnly}
-    >
-      <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-6">
-        <h2 className="text-2xl">Kiosko del restaurante</h2>
-        <p className="mt-2 text-[var(--color-muted)]">
-          Tablet del local para que el cliente arme su pedido. Requiere plan activo.
-        </p>
-        {rid ? (
-          <Link
-            href={`/kiosko/${rid}`}
-            className="mt-5 inline-flex h-12 items-center rounded-full bg-[var(--color-ink)] px-6 font-semibold text-[var(--color-cream)]"
-          >
-            Abrir kiosko
-          </Link>
-        ) : (
-          <p className="mt-4 text-[var(--color-wine)]">Sin restaurante vinculado.</p>
-        )}
-      </div>
-    </AppShell>
+    <>
+      <DeviceLock mode="kiosko" />
+      <DigitalMenu
+        restaurant={data.restaurant}
+        theme={data.theme}
+        products={data.products}
+        categories={data.categories}
+        tables={data.tables}
+        mode="kiosk"
+        requireConfirmCode={false}
+        deliveryEnabled={!!data.profile?.delivery_enabled}
+        orderSource="kiosko"
+        fixedTableId={kioskTable?.id || null}
+        productExtras={data.extras || []}
+        modifierGroups={data.modifierGroups || []}
+        modifierLinks={data.modifierLinks || []}
+        removableLines={data.removableLines || []}
+        toolbar={<DeviceExit />}
+      />
+    </>
   );
 }

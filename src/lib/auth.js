@@ -1,13 +1,56 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { DEVICE_COOKIE, devicePath } from "@/lib/device";
 import { ensureRestaurant } from "@/lib/onboarding";
 import { isOperationalPlan, isSetupPlan } from "@/lib/planMode";
+
+async function redirectDeviceLocked() {
+  let home = "";
+  try {
+    const { cookies } = await import("next/headers");
+    const store = await cookies();
+    home = devicePath(store.get(DEVICE_COOKIE)?.value);
+  } catch {
+    home = "";
+  }
+  if (home) redirect(home);
+}
 
 export async function requireUser() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data?.user) redirect("/login");
+  await redirectDeviceLocked();
   return { supabase, user: data.user };
+}
+
+/** Sesión del aparato. No redirige y no crea un local. */
+export async function readSession() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data?.user) {
+    return { supabase, user: null, membership: null, operational: false };
+  }
+  const memberships = await getMemberships(supabase, data.user.id);
+  let membership = memberships[0] || null;
+  try {
+    const { cookies } = await import("next/headers");
+    const store = await cookies();
+    const activeId = store.get("active_restaurant_id")?.value;
+    if (activeId) {
+      const found = memberships.find((item) => item.restaurant_id === activeId);
+      if (found) membership = found;
+    }
+  } catch {
+    /* cookies no disponibles */
+  }
+  const plan = membership?.restaurant_id ? await getCurrentPlan(supabase, membership.restaurant_id) : null;
+  return {
+    supabase,
+    user: data.user,
+    membership,
+    operational: isOperationalPlan(plan),
+  };
 }
 
 export async function getMemberships(supabase, userId) {

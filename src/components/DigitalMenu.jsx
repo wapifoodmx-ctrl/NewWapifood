@@ -31,6 +31,7 @@ export function DigitalMenu({
   modifierLinks = [],
   removableLines = [],
   schedule = "",
+  toolbar = null,
 }) {
   const primary = theme?.primary_color || "var(--color-saffron-glow)";
   const [cat, setCat] = useState("");
@@ -232,6 +233,7 @@ export function DigitalMenu({
   if (status === "ok" && doneId) {
     return (
       <div className="grid min-h-screen place-items-center bg-[var(--color-parchment)] px-4">
+        {toolbar ? <div className="fixed right-3 top-3 z-20">{toolbar}</div> : null}
         <div className="max-w-md border border-[var(--color-warm-stone)] bg-[var(--color-paper)] p-8 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-saffron-glow)]">
             {restaurant.name}
@@ -264,7 +266,7 @@ export function DigitalMenu({
           Fuera de horario. Puedes ver la carta, no enviar el pedido.
         </p>
       ) : null}
-      <header className="sticky top-0 z-10 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] px-4 py-3 backdrop-blur-md">
+      <header className="sticky z-10 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] px-4 py-3 backdrop-blur-md" style={{ top: "var(--device-offset, 0px)" }}>
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             {restaurant.logo_url ? (
@@ -282,7 +284,9 @@ export function DigitalMenu({
               <h1 className="truncate text-2xl sm:text-3xl">{restaurant.name}</h1>
             </div>
           </div>
-          <button
+          <div className="flex shrink-0 items-center gap-2">
+            {toolbar}
+            <button
             type="button"
             onClick={() => setCartOpen(true)}
             className="btn-primary shrink-0 px-4"
@@ -290,6 +294,7 @@ export function DigitalMenu({
           >
             Carrito ({count})
           </button>
+          </div>
         </div>
       </header>
 

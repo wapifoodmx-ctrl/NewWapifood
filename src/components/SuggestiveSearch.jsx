@@ -11,7 +11,7 @@ export const SEARCH_HINTS = [
   "Tickets",
   "Inventario",
   "Reportes",
-  "Pantallas",
+  "Meseros",
 ];
 
 function useReducedMotion() {

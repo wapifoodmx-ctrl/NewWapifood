@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { AppShell } from "@/components/AppShell";
 import { requireTenantOperational } from "@/lib/auth";
 import { PosBoard } from "@/components/PosBoard";
+import { ensurePaidChannels } from "@/lib/channelTables";
 import { normalizeExtraRow } from "@/lib/extras";
 
 export default async function PosPage() {
@@ -15,6 +16,7 @@ export default async function PosPage() {
     );
   }
   const rid = membership.restaurant_id;
+  await ensurePaidChannels(supabase, rid);
   const [{ data: tables }, { data: products }, { data: categories }, { data: orders }, extrasResult, { data: modifierGroups }, { data: modifierOptions }, { data: modifierLinks }, removableResult] =
     await Promise.all([
       supabase.from("dining_tables").select("*").eq("restaurant_id", rid).eq("active", true).order("number"),
@@ -36,7 +38,7 @@ export default async function PosPage() {
     ]);
 
   return (
-    <AppShell title="Punto de venta" restaurantName={membership.restaurants?.name} role={membership.role} operational={operational} setupOnly={setupOnly} focus>
+    <AppShell title="Punto de venta" restaurantName={membership.restaurants?.name} role={membership.role} operational={operational} setupOnly={setupOnly}>
       <PosBoard
         restaurantId={rid}
         tables={tables || []}
